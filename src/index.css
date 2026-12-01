@@ -201,65 +201,149 @@ button[aria-label="Exportar"] {
 }
 
 /* ---------------------------------------------------------------------------
- * Calendário (FullCalendar): cores por tipo, as mesmas do protótipo, e ajustes de tema.
+ * Calendário (FullCalendar), restilizado só por CSS na identidade do CIn: título do mês em
+ * Light vermelho, "Hoje" e as visões em pílulas, setas vermelhas, fios cinza e o dia de hoje
+ * num círculo vermelho. A cor de cada evento continua vindo do tipo (cadastro).
  * ------------------------------------------------------------------------- */
 .gcal-main .fc {
-  --fc-border-color: var(--border);
-  --fc-page-bg-color: var(--card);
-  --fc-neutral-bg-color: var(--muted);
-  --fc-list-event-hover-bg-color: var(--muted);
+  --fc-border-color: var(--cin-fio);
+  --fc-page-bg-color: var(--cin-fundo);
+  --fc-neutral-bg-color: var(--cin-cinza-suave);
+  --fc-list-event-hover-bg-color: var(--cin-cinza-suave);
   --fc-today-bg-color: transparent;
-  --fc-now-indicator-color: #a60f28;
-  --fc-button-bg-color: var(--card);
-  --fc-button-border-color: var(--input);
-  --fc-button-text-color: var(--foreground);
-  --fc-button-hover-bg-color: var(--muted);
-  --fc-button-hover-border-color: var(--input);
-  --fc-button-active-bg-color: #a60f28;
-  --fc-button-active-border-color: #a60f28;
-  font-size: 0.9rem;
+  --fc-now-indicator-color: var(--cin-vermelho);
+  --fc-button-bg-color: transparent;
+  --fc-button-border-color: transparent;
+  --fc-button-text-color: var(--cin-texto);
+  --fc-button-hover-bg-color: var(--cin-cinza-suave);
+  --fc-button-hover-border-color: transparent;
+  --fc-button-active-bg-color: var(--cin-vermelho);
+  --fc-button-active-border-color: var(--cin-vermelho);
+  font-size: 0.875rem;
+  color: var(--cin-preto);
 }
 .gcal-main .fc .fc-toolbar {
   flex-wrap: wrap;
+  gap: 12px 16px;
+}
+.gcal-main .fc .fc-toolbar.fc-header-toolbar {
+  margin-bottom: 24px;
+}
+.gcal-main .fc .fc-toolbar-chunk {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 .gcal-main .fc .fc-toolbar-title {
-  font-size: 1.3rem;
-  font-weight: 700;
-  text-transform: capitalize;
-  margin-left: 8px;
+  font-size: 2rem;
+  line-height: 2.5rem;
+  font-weight: 300;
+  color: var(--cin-vermelho-texto);
+  margin-right: 16px;
+}
+/* "dezembro de 2026" → "Dezembro de 2026" (só a primeira letra). */
+.gcal-main .fc .fc-toolbar-title::first-letter {
+  text-transform: uppercase;
 }
 .gcal-main .fc .fc-button {
-  border-radius: 4px;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
   box-shadow: none;
-  text-transform: none;
 }
-.gcal-main .fc .fc-button-primary:not(:disabled).fc-button-active {
+.gcal-main .fc .fc-button:focus-visible {
+  outline: 2px solid var(--cin-vermelho-texto);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.gcal-main .fc .fc-button-primary:not(:disabled).fc-button-active,
+.gcal-main .fc .fc-button-primary:not(:disabled):active {
   color: #fff;
 }
+.gcal-main .fc .fc-button-group > .fc-button {
+  border-radius: 9999px;
+  margin-left: 4px;
+}
+/* "Hoje": pílula com borda vermelha. */
 .gcal-main .fc .fc-today-button {
-  background: #a60f28;
-  border-color: #a60f28;
-  color: #fff;
+  border: 1.5px solid var(--cin-vermelho-texto);
+  color: var(--cin-vermelho-texto);
+  background: transparent;
 }
 .gcal-main .fc .fc-today-button:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
+}
+/*
+ * Anterior e próximo: o texto ("Anterior", "Próximo") continua no botão como nome acessível;
+ * na tela aparecem só as setas ‹ ›, em vermelho.
+ */
+.gcal-main .fc .fc-prev-button,
+.gcal-main .fc .fc-next-button {
+  font-size: 0;
+  letter-spacing: 0;
+  padding: 4px 12px;
+  color: var(--cin-vermelho-texto);
+}
+.gcal-main .fc .fc-prev-button::before,
+.gcal-main .fc .fc-next-button::before {
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 400;
+}
+.gcal-main .fc .fc-prev-button::before {
+  content: '‹';
+}
+.gcal-main .fc .fc-next-button::before {
+  content: '›';
+}
+.gcal-main .fc .fc-scrollgrid {
+  border-left: 0;
+  border-right: 0;
+}
+.gcal-main .fc .fc-col-header-cell {
+  border-left: 0;
+  border-right: 0;
 }
 .gcal-main .fc .fc-col-header-cell-cushion {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: capitalize;
-  padding: 6px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--cin-texto);
+  padding: 8px 4px;
 }
 .gcal-main .fc a {
   color: inherit;
+}
+.gcal-main .fc .fc-daygrid-day-number {
+  font-weight: 600;
+  padding: 8px;
+}
+.gcal-main .fc .fc-day-other .fc-daygrid-day-number {
+  color: var(--cin-meta);
+  font-weight: 400;
+}
+/* Hoje: o número num círculo vermelho. */
+.gcal-main .fc .fc-day-today .fc-daygrid-day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  margin: 4px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: var(--cin-vermelho);
+  color: #fff;
 }
 .gcal-main .fc .fc-event {
   border: 0;
   border-radius: 4px;
   cursor: pointer;
-  padding: 1px 2px;
+  padding: 2px 6px;
 }
 .gcal-main .fc .fc-event .fc-event-main,
 .gcal-main .fc .fc-event .fc-event-time,
@@ -271,10 +355,21 @@ button[aria-label="Exportar"] {
 .gcal-main .fc .fc-list-event.fc-event {
   background: transparent;
 }
+.gcal-main .fc .fc-list-day-cushion {
+  background: var(--cin-cinza-suave);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cin-texto);
+}
 .gcal-main .fc .fc-list-event .fc-event-title,
 .gcal-main .fc .fc-list-event .fc-event-time {
-  color: var(--foreground);
-  font-weight: 500;
+  color: var(--cin-preto);
+  font-weight: 400;
+}
+.gcal-main .fc .fc-list-event .fc-event-title {
+  font-weight: 600;
 }
 /* ---------------------------------------------------------------------------
  * Identidade visual do CIn (portal.cin.ufpe.br e Manual de Identidade Visual 2020).

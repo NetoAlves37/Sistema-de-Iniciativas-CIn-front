@@ -44,12 +44,12 @@ export function CalendarioIniciativas({
     () =>
       estreito
         ? {
-            headerToolbar: { left: 'prev,next today', center: '', right: 'title' },
+            headerToolbar: { left: 'title', center: '', right: 'today prev,next' },
             footerToolbar: { center: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth' },
           }
         : {
             headerToolbar: {
-              left: 'today prev,next title',
+              left: 'title today prev,next',
               center: '',
               right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth',
             },

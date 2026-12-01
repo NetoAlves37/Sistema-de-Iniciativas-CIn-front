@@ -274,6 +274,73 @@ button[aria-label="Exportar"] {
   color: var(--foreground);
   font-weight: 500;
 }
+/* ---------------------------------------------------------------------------
+ * Identidade visual do CIn (portal.cin.ufpe.br e Manual de Identidade Visual 2020).
+ * Tokens com prefixo próprio (`cin-*`): não sobrescrevem os do shadcn nem os da cinnamon.
+ * No modo escuro, os tons de texto e superfície trocam para manter contraste AA; o
+ * vermelho de preenchimento (botões, barras) continua o mesmo, com texto branco (5,4:1).
+ * ------------------------------------------------------------------------- */
+:root {
+  --cin-vermelho: #d50022;
+  --cin-vermelho-texto: #d50022;
+  --cin-vermelho-escuro: #800014;
+  --cin-preto: #231f20;
+  --cin-texto: #4c4c4c;
+  --cin-meta: #6b6b6b;
+  --cin-cinza: #ecebeb;
+  --cin-cinza-suave: #f6f5f5;
+  --cin-fio: #e0e1e0;
+  --cin-borda-campo: #c9c9c9;
+  --cin-superficie: #ffffff;
+  --cin-sombra: 0 4px 24px rgba(35, 31, 32, 0.08);
+}
+
+.dark {
+  --cin-vermelho-texto: #ff7d8c;
+  --cin-preto: #f3f1f1;
+  --cin-texto: #d6d4d4;
+  --cin-meta: #aeabab;
+  --cin-cinza: #2e2b2c;
+  --cin-cinza-suave: #1f1d1e;
+  --cin-fio: #3d3a3b;
+  --cin-borda-campo: #5c5859;
+  --cin-superficie: #191718;
+  --cin-sombra: 0 0 0 1px #3d3a3b;
+}
+
+@theme inline {
+  --color-cin-vermelho: var(--cin-vermelho);
+  --color-cin-vermelho-texto: var(--cin-vermelho-texto);
+  --color-cin-vermelho-escuro: var(--cin-vermelho-escuro);
+  --color-cin-preto: var(--cin-preto);
+  --color-cin-texto: var(--cin-texto);
+  --color-cin-meta: var(--cin-meta);
+  --color-cin-cinza: var(--cin-cinza);
+  --color-cin-cinza-suave: var(--cin-cinza-suave);
+  --color-cin-fio: var(--cin-fio);
+  --color-cin-borda-campo: var(--cin-borda-campo);
+  --color-cin-superficie: var(--cin-superficie);
+  --shadow-cin: var(--cin-sombra);
+  --font-cin: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/*
+ * Open Sans só no conteúdo das páginas (wrapper do PageCin). Cabeçalho, menu e rodapé da
+ * cinnamon ficam fora deste contêiner e continuam em Inter.
+ */
+.cin-conteudo {
+  font-family: var(--font-cin);
+  color: var(--cin-texto);
+}
+
+/*
+ * Volta à fonte herdada do documento (a da cinnamon) para um trecho dentro do conteúdo,
+ * como o contêiner da Table da cinnamon. A regra é do nosso wrapper, não da Table.
+ */
+.cin-conteudo .cin-fonte-sistema {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
 @media (max-width: 560px) {
   .ev-pop {
     left: 12px !important;

@@ -3,9 +3,9 @@ import { PERFIL_LABELS } from '../../identidade';
 import {
   BTN_PRIMARIO,
   CLASSE_CAMPO,
-  CLASSE_CARTAO,
   CLASSE_ERRO,
-  CLASSE_TITULO_SECAO,
+  CLASSE_ROTULO,
+  Eyebrow,
   fmtInstante,
 } from '../../compartilhado';
 import type { Comentario } from '../refinamento.types';
@@ -56,49 +56,47 @@ export function PainelSugestoes({
   };
 
   return (
-    <section aria-labelledby="titulo-sugestoes" className={CLASSE_CARTAO}>
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="titulo-sugestoes" className={CLASSE_TITULO_SECAO}>
+    <section aria-labelledby="titulo-sugestoes">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
+        <Eyebrow como="h2" id="titulo-sugestoes">
           Sugestões de melhoria
-        </h2>
-        <span className="text-sm text-gray-600 dark:text-gray-400">
-          {comentarios.length} comentário(s)
-        </span>
+        </Eyebrow>
+        <span className="text-sm text-cin-texto">{comentarios.length} comentário(s)</span>
       </div>
 
       {ordenados.length > 0 ? (
-        <ul className="space-y-4">
+        <ul className="border-t border-cin-fio">
           {ordenados.map((c, i) => {
             const separador = cicloAtual > 1 && (i === 0 || ordenados[i - 1].ciclo !== c.ciclo);
             return (
               <Fragment key={c.id}>
                 {separador && (
-                  <li
-                    className="border-b border-gray-300 pt-2 pb-1 text-xs font-bold tracking-wide text-gray-700 uppercase dark:border-gray-700 dark:text-gray-300"
-                  >
+                  <li className="border-b border-cin-fio pb-2 pt-6 text-xs font-semibold uppercase tracking-[1.5px] text-cin-vermelho-texto">
                     {c.ciclo === cicloAtual
                       ? `Ciclo ${c.ciclo} (atual)`
                       : `Ciclo ${c.ciclo} (antes da reprovação)`}
                   </li>
                 )}
-                <li className="flex gap-3">
+                <li className="flex gap-4 border-b border-cin-fio py-6">
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-800 text-xs font-bold text-white dark:bg-gray-200 dark:text-gray-900"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cin-preto text-xs font-semibold text-cin-fundo"
                   >
                     {iniciais(c.autor.nome)}
                   </span>
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <strong className="text-gray-900 dark:text-gray-100">{c.autor.nome}</strong>
-                      <span className="rounded-[3px] bg-gray-200 px-2 py-px text-xs font-semibold text-gray-900 dark:bg-gray-700 dark:text-gray-100">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                      <strong className="text-[15px] font-semibold text-cin-preto">
+                        {c.autor.nome}
+                      </strong>
+                      <span className="rounded-[2px] bg-cin-cinza px-2 py-1 text-[11px] font-semibold uppercase leading-none tracking-[1px] text-cin-texto">
                         {c.autor.ehAutorDaIniciativa ? 'Autor' : PERFIL_LABELS[c.autor.perfil]}
                       </span>
-                      <time dateTime={c.criadoEm} className="text-gray-600 dark:text-gray-400">
+                      <time dateTime={c.criadoEm} className="text-[13px] text-cin-meta">
                         {fmtInstante(c.criadoEm)}
                       </time>
                     </div>
-                    <p className="mt-1 text-sm break-words whitespace-pre-line text-gray-800 dark:text-gray-200">
+                    <p className="mt-1 text-base leading-6 break-words whitespace-pre-line text-cin-preto">
                       {c.texto}
                     </p>
                   </div>
@@ -108,7 +106,7 @@ export function PainelSugestoes({
           })}
         </ul>
       ) : (
-        <p className="py-3 text-sm text-gray-700 dark:text-gray-300">
+        <p className="border-y border-cin-fio py-6 text-base text-cin-texto">
           {aberto
             ? 'Ainda não há sugestões. Seja o primeiro a contribuir.'
             : 'Nenhuma sugestão foi registrada.'}
@@ -116,16 +114,13 @@ export function PainelSugestoes({
       )}
 
       {aberto ? (
-        <div className="mt-5">
-          <label
-            htmlFor="nova-sugestao"
-            className="mb-1 block text-sm font-semibold text-gray-900 dark:text-gray-100"
-          >
+        <div className="mt-8">
+          <label htmlFor="nova-sugestao" className={CLASSE_ROTULO}>
             Sua sugestão
           </label>
           <textarea
             id="nova-sugestao"
-            rows={3}
+            rows={4}
             maxLength={LIMITE_SUGESTAO}
             value={texto}
             placeholder="O que poderia melhorar nesta iniciativa?"
@@ -139,14 +134,19 @@ export function PainelSugestoes({
               {erro}
             </p>
           )}
-          <div className="mt-2 flex justify-end">
-            <button type="button" onClick={enviar} disabled={enviando} className={BTN_PRIMARIO}>
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={enviar}
+              disabled={enviando}
+              className={`${BTN_PRIMARIO} w-full md:w-auto`}
+            >
               Enviar sugestão
             </button>
           </div>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-gray-700 dark:text-gray-300">A fase de sugestões terminou.</p>
+        <p className="pt-6 text-sm text-cin-texto">A fase de sugestões terminou.</p>
       )}
     </section>
   );

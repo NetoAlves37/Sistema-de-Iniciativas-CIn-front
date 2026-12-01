@@ -25,20 +25,54 @@ import {
   totalDasContagens,
   useMinhas,
 } from '../../modules/iniciativas';
+import {
+  AbasFiltro,
+  BTN_PEQUENO,
+  BTN_PRIMARIO,
+  BTN_SECUNDARIO,
+  CLASSE_CARTAO,
+  CLASSE_CONTEINER,
+  CLASSE_FOCO,
+  CabecalhoPagina,
+} from '../../modules/compartilhado';
 import { Links, linkDetalhe, linkEditar } from '../../utils/enums';
 import { podeEditarNaLista, proximoPasso } from './proximoPasso';
 
 const COLUNAS = 6;
 
-const CLASSE_BOTAO_PRIMARIO =
-  'inline-flex shrink-0 items-center justify-center rounded-lg bg-red-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700';
+/*
+ * Espaçamento das células. A TableCell e a TableHead da cinnamon declaram p-2.5, mas essas
+ * classes perdem para o reset do Tailwind (a mesma questão de camadas descrita no
+ * index.css), e o conteúdo encostava nas bordas. Sem mexer na cinnamon, o espaço fica no
+ * conteúdo de cada célula, que é nosso.
+ */
+function Celula({
+  children,
+  primeira,
+  ultima,
+}: {
+  children: React.ReactNode;
+  primeira?: boolean;
+  ultima?: boolean;
+}) {
+  return (
+    <div
+      className={`py-4 leading-normal text-cin-preto ${primeira ? 'pl-5 pr-3' : ultima ? 'pl-3 pr-5 text-right' : 'px-3'}`}
+    >
+      {children}
+    </div>
+  );
+}
 
-function classeChip(ativo: boolean) {
-  return `cursor-pointer rounded border px-2.5 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${
-    ativo
-      ? 'border-gray-900 bg-gray-900 text-white dark:border-gray-100 dark:bg-gray-100 dark:text-gray-900'
-      : 'border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800'
-  }`;
+function Cabeca({ children, primeira }: { children: React.ReactNode; primeira?: boolean }) {
+  return (
+    <span
+      // O <th> da cinnamon ainda aplica ~10 px de recuo que o <td> perde: aqui sai 10 px a menos.
+      className={`block py-3 text-[13px] font-semibold text-cin-texto ${primeira ? 'pl-2.5 pr-3' : 'pl-0.5 pr-3'}`}
+    >
+      {children}
+    </span>
+  );
 }
 
 /** Minhas iniciativas (HU-15): chips por status e tabela, com filtro e paginação no servidor. */
@@ -51,36 +85,32 @@ export default function MinhasPage() {
   const nuncaSubmeteu = !isLoading && !error && !filtro && items.length === 0;
 
   const cabecalho = (comSubtitulo: boolean) => (
-    <div className="mb-8 flex flex-col justify-between gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-center dark:border-gray-800">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100">
-          Minhas iniciativas
-        </h1>
-        {comSubtitulo && (
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Acompanhe o status de cada iniciativa que você propôs.
-          </p>
-        )}
-      </div>
-      {comSubtitulo && (
-        <Link to={Links.SUBMETER} className={CLASSE_BOTAO_PRIMARIO}>
-          Submeter iniciativa
-        </Link>
-      )}
-    </div>
+    <CabecalhoPagina
+      eyebrow="Acompanhamento"
+      titulo="Minhas iniciativas"
+      destaque="iniciativas"
+      abertura={comSubtitulo ? 'Acompanhe o status de cada iniciativa que você propôs.' : undefined}
+      acao={
+        comSubtitulo ? (
+          <Link to={Links.SUBMETER} className={BTN_PRIMARIO}>
+            Submeter iniciativa
+          </Link>
+        ) : undefined
+      }
+    />
   );
 
   if (nuncaSubmeteu) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className={`${CLASSE_CONTEINER} pb-16 pt-12 md:pb-24 md:pt-16`}>
         {cabecalho(false)}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 text-center dark:border-gray-800 dark:bg-gray-900">
+        <div className={`${CLASSE_CARTAO} mt-12 text-center md:p-10`}>
           <EmptyState
             icon={FolderOpen}
             title="Você ainda não submeteu nenhuma iniciativa."
             description="Quando você submeter, ela aparece aqui com o status e o próximo passo."
             action={
-              <Link to={Links.SUBMETER} className={`${CLASSE_BOTAO_PRIMARIO} mt-4`}>
+              <Link to={Links.SUBMETER} className={`${BTN_PRIMARIO} mt-6`}>
                 Submeter iniciativa
               </Link>
             }
@@ -93,44 +123,50 @@ export default function MinhasPage() {
   const statusComIniciativas = STATUS_ORDEM.filter((s) => (contagemPorStatus?.[s] ?? 0) > 0);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className={`${CLASSE_CONTEINER} pb-16 pt-12 md:pb-24 md:pt-16`}>
       {cabecalho(true)}
 
-      <div
-        role="group"
-        aria-label="Filtrar por status"
-        className="mb-4 flex flex-wrap gap-2"
-      >
-        <button
-          type="button"
-          aria-pressed={!filtro}
-          className={classeChip(!filtro)}
-          onClick={() => setFiltro(undefined)}
-        >
-          Todas ({totalGeral})
-        </button>
-        {statusComIniciativas.map((status) => (
-          <button
-            key={status}
-            type="button"
-            aria-pressed={filtro === status}
-            className={classeChip(filtro === status)}
-            onClick={() => setFiltro(status)}
-          >
-            {ROTULO_STATUS[status]} ({contagemPorStatus?.[status]})
-          </button>
-        ))}
+      <div className="mb-8 mt-12">
+        <AbasFiltro
+          rotulo="Filtrar por status"
+          abas={[
+            {
+              chave: 'todas',
+              rotulo: `Todas (${totalGeral})`,
+              ativa: !filtro,
+              aoEscolher: () => setFiltro(undefined),
+            },
+            ...statusComIniciativas.map((status) => ({
+              chave: status,
+              rotulo: `${ROTULO_STATUS[status]} (${contagemPorStatus?.[status]})`,
+              ativa: filtro === status,
+              aoEscolher: () => setFiltro(status),
+            })),
+          ]}
+        />
       </div>
 
+      {/* Table da cinnamon como está: o wrapper só devolve a fonte dela e rola no celular. */}
+      <div className="cin-fonte-sistema overflow-x-auto">
       <Frame className="w-full">
         <Table variant="card" exportEnabled={false}>
           <TableHeader>
             <TableRow>
-              <TableHead>Iniciativa</TableHead>
-              <TableHead>Tipo</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Próximo passo</TableHead>
-              <TableHead>Votos</TableHead>
+              <TableHead>
+                <Cabeca primeira>Iniciativa</Cabeca>
+              </TableHead>
+              <TableHead>
+                <Cabeca>Tipo</Cabeca>
+              </TableHead>
+              <TableHead>
+                <Cabeca>Status</Cabeca>
+              </TableHead>
+              <TableHead>
+                <Cabeca>Próximo passo</Cabeca>
+              </TableHead>
+              <TableHead>
+                <Cabeca>Votos</Cabeca>
+              </TableHead>
               <TableHead>
                 <span className="sr-only">Ações</span>
               </TableHead>
@@ -143,11 +179,11 @@ export default function MinhasPage() {
               <TableMessageRow colSpan={COLUNAS}>
                 <div role="alert" className="flex flex-col items-center py-4">
                   <ErrorScreen errorType={httpErrors.SERVER_ERROR} />
-                  <p className="mt-2 text-sm text-red-700 dark:text-red-400">{error.message}</p>
+                  <p className="mt-2 text-sm font-semibold text-cin-vermelho-texto">{error.message}</p>
                   <button
                     type="button"
                     onClick={reload}
-                    className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                    className={`${BTN_PRIMARIO} mt-4`}
                   >
                     <RefreshCw className="h-4 w-4" aria-hidden="true" />
                     Tentar de novo
@@ -156,7 +192,7 @@ export default function MinhasPage() {
               </TableMessageRow>
             ) : items.length === 0 ? (
               <TableMessageRow colSpan={COLUNAS}>
-                <p className="py-4 text-gray-600 dark:text-gray-400">
+                <p className="py-4 text-cin-texto">
                   Nenhuma iniciativa com este status.
                 </p>
               </TableMessageRow>
@@ -164,36 +200,48 @@ export default function MinhasPage() {
               items.map((iniciativa) => (
                 <TableRow key={iniciativa.id}>
                   <TableCell>
+                    <Celula primeira>
                     <Link
                       to={linkDetalhe(iniciativa.id)}
-                      className="font-semibold text-red-800 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-red-700 dark:text-red-300"
+                      className={`font-semibold text-cin-vermelho-texto underline-offset-2 hover:underline ${CLASSE_FOCO}`}
                     >
                       {iniciativa.titulo}
                     </Link>
+                    </Celula>
                   </TableCell>
                   <TableCell>
-                    <TipoChip tipo={iniciativa.tipo} />
+                    <Celula>
+                      <TipoChip tipo={iniciativa.tipo} />
+                    </Celula>
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={iniciativa.status} />
-                  </TableCell>
-                  <TableCell>{proximoPasso(iniciativa)}</TableCell>
-                  <TableCell>
-                    <MiniVotos
-                      likes={iniciativa.votos.likes}
-                      dislikes={iniciativa.votos.dislikes}
-                    />
+                    <Celula>
+                      <StatusBadge status={iniciativa.status} />
+                    </Celula>
                   </TableCell>
                   <TableCell>
+                    <Celula>{proximoPasso(iniciativa)}</Celula>
+                  </TableCell>
+                  <TableCell>
+                    <Celula>
+                      <MiniVotos
+                        likes={iniciativa.votos.likes}
+                        dislikes={iniciativa.votos.dislikes}
+                      />
+                    </Celula>
+                  </TableCell>
+                  <TableCell>
+                    <Celula ultima>
                     {podeEditarNaLista(iniciativa.status) && (
                       <Link
                         to={linkEditar(iniciativa.id)}
                         aria-label={`Editar ${iniciativa.titulo}`}
-                        className="inline-flex rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-900 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-800"
+                        className={BTN_PEQUENO}
                       >
                         Editar
                       </Link>
                     )}
+                    </Celula>
                   </TableCell>
                 </TableRow>
               ))
@@ -201,10 +249,11 @@ export default function MinhasPage() {
           </TableBody>
         </Table>
       </Frame>
+      </div>
 
-      <div aria-live="polite" className="mt-4 flex flex-col items-center gap-2">
+      <div aria-live="polite" className="mt-8 flex flex-col items-center gap-2">
         {error && items.length > 0 && (
-          <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          <p role="alert" className="text-sm font-semibold text-cin-vermelho-texto">
             {error.message}
           </p>
         )}
@@ -213,7 +262,7 @@ export default function MinhasPage() {
             type="button"
             onClick={verMais}
             disabled={isLoadingMore}
-            className="cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-red-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+            className={`${BTN_SECUNDARIO} w-full md:w-auto`}
           >
             {isLoadingMore ? 'Carregando…' : 'Ver mais'}
           </button>

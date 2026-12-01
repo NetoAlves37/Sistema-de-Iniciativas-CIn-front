@@ -6,6 +6,7 @@ import {
   entrar,
   garantirTipo,
   hoje,
+  paraBr,
   submeter,
 } from './apoio';
 
@@ -132,7 +133,7 @@ test('calendário: o comitê altera as datas de uma aprovada (botão e arrastar)
 
   const dialogo = carla.getByRole('dialog', { name: 'Alterar datas' });
   await expect(dialogo).toBeVisible();
-  await expect(dialogo.getByLabel('Data de início')).toHaveValue(hoje);
+  await expect(dialogo.getByLabel('Data de início')).toHaveValue(paraBr(hoje));
   await expect(dialogo.getByLabel('Hora de início')).toHaveValue('09:00');
 
   // validação antes de enviar
@@ -174,7 +175,7 @@ test('calendário: o comitê altera as datas de uma aprovada (botão e arrastar)
 
   const proposta = carla.getByRole('dialog', { name: 'Alterar datas' });
   await expect(proposta).toContainText('Ainda não foi salvo.');
-  await expect(proposta.getByLabel('Data de início')).toHaveValue(destinoDia);
+  await expect(proposta.getByLabel('Data de início')).toHaveValue(paraBr(destinoDia));
   await expect(proposta.getByLabel('Hora de início')).toHaveValue('14:00');
   await proposta.getByRole('button', { name: 'Cancelar' }).click();
   await expect(proposta).toBeHidden();

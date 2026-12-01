@@ -2,7 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from '@cincoders/cinnamon';
 import { Loader2 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo } from 'react';
-import { useForm, useWatch, type FieldPath } from 'react-hook-form';
+import {
+  Controller,
+  useForm,
+  useWatch,
+  type FieldErrors,
+  type FieldPath,
+} from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../../../services/api';
 import {
@@ -15,14 +21,23 @@ import {
 } from '../iniciativa.schema';
 import {
   BTN_PRIMARIO,
-  BTN_SECUNDARIO,
+  CampoData,
+  CampoHora,
+  CLASSE_ABERTURA,
   CLASSE_AJUDA,
   CLASSE_CAMPO,
+  CLASSE_CONTEINER,
   CLASSE_ERRO,
+  CLASSE_FOCO,
+  CLASSE_ROTULO,
+  CLASSE_TITULO_PAGINA,
+  Eyebrow,
+  TituloComDestaque,
 } from '../../compartilhado';
 import type { DadosIniciativaInput } from '../iniciativas.types';
 import { PERIODICIDADES, ROTULO_PERIODICIDADE } from '../rotulos';
 import { useTipos } from '../useTipos';
+import { ComoFunciona } from './ComoFunciona';
 
 export const MENSAGEM_REVISE = 'Revise os campos destacados.';
 
@@ -31,6 +46,12 @@ type NomeCampo = FieldPath<IniciativaFormValues>;
 interface IniciativaFormProps {
   /** Título da página (`h1`). */
   titulo: string;
+  /** Trecho do título em Light itálico. */
+  destaqueTitulo?: string;
+  /** Rótulo de seção acima do título. */
+  eyebrow?: string;
+  /** Prazos do servidor, para o cartão "Como funciona". */
+  prazos?: { refinamentoDias: number; votacaoDias: number };
   /** Texto de apoio abaixo do título; pode depender da escolha de votação. */
   introducao?: ReactNode | ((comVotacao: boolean) => ReactNode);
   /** Conteúdo entre a introdução e o formulário (por exemplo, a justificativa do comitê). */
@@ -50,13 +71,38 @@ interface CampoProps {
   rotulo: string;
   opcional?: boolean;
   ajuda?: string;
-  largura?: 'normal' | 'largo';
+  largura?: keyof typeof LARGURA;
   /** Várias entradas num só campo (datas e horas): rotula com `fieldset`. */
   agrupado?: boolean;
   children: ReactNode;
 }
 
-const LARGURA = { normal: '', largo: 'md:col-span-2' } as const;
+/** Larguras na grade de 6 colunas das seções: ⅓, ⅔, ½ e total. */
+const LARGURA = {
+  normal: 'md:col-span-2',
+  largo: 'md:col-span-4',
+  metade: 'md:col-span-3',
+  total: 'md:col-span-6',
+} as const;
+
+/** Seção numerada do formulário: "01 O que é", com fio embaixo. */
+function Secao({ numero, titulo, children }: { numero: string; titulo: string; children: ReactNode }) {
+  const id = `secao-form-${numero}`;
+  return (
+    <section aria-labelledby={id} className="mt-12 first:mt-0">
+      <h2
+        id={id}
+        className="mb-6 flex items-baseline gap-3 border-b border-cin-fio pb-3 text-xs font-semibold uppercase tracking-[1.5px] text-cin-preto"
+      >
+        <span aria-hidden="true" className="text-2xl font-light tracking-normal text-cin-vermelho-texto">
+          {numero}
+        </span>
+        {titulo}
+      </h2>
+      <div className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-6">{children}</div>
+    </section>
+  );
+}
 
 function Campo({ nome, rotulo, opcional, ajuda, largura = 'normal', agrupado, children }: CampoProps) {
   const conteudo = (
@@ -69,8 +115,8 @@ function Campo({ nome, rotulo, opcional, ajuda, largura = 'normal', agrupado, ch
       )}
     </>
   );
-  const sufixo = opcional && <span className="font-normal text-gray-600 dark:text-gray-400"> (opcional)</span>;
-  const estiloRotulo = 'mb-1 block text-sm font-semibold text-gray-900 dark:text-gray-100';
+  const sufixo = opcional && <span className="font-normal text-cin-meta"> (opcional)</span>;
+  const estiloRotulo = CLASSE_ROTULO;
 
   return (
     <div className={LARGURA[largura]}>
@@ -102,6 +148,9 @@ function Campo({ nome, rotulo, opcional, ajuda, largura = 'normal', agrupado, ch
  */
 export function IniciativaForm({
   titulo,
+  destaqueTitulo,
+  eyebrow,
+  prazos,
   introducao,
   destaque,
   valoresIniciais,
@@ -122,6 +171,9 @@ export function IniciativaForm({
   } = useForm<IniciativaFormValues>({
     resolver: zodResolver(iniciativaSchema),
     defaultValues: valoresIniciais ?? VALORES_NOVA,
+    // O foco vai ao primeiro erro na ordem da tela (ver `aoInvalido`): o foco automático segue a
+    // ordem de registro, e os campos de data (Controller) se registram depois dos demais.
+    shouldFocusError: false,
   });
 
   const comVotacao = useWatch({ control, name: 'comVotacao' });
@@ -162,7 +214,9 @@ export function IniciativaForm({
       </p>
     ) : null;
 
-  const aoInvalido = () => {
+  const aoInvalido = (errosAtuais: FieldErrors<IniciativaFormValues>) => {
+    const primeiro = CAMPOS_FORM.find((campo) => errosAtuais[campo]);
+    if (primeiro) setFocus(primeiro);
     toast.error(MENSAGEM_REVISE);
   };
 
@@ -188,21 +242,21 @@ export function IniciativaForm({
   const intro = typeof introducao === 'function' ? introducao(comVotacao) : introducao;
 
   return (
-    <div className="mx-auto max-w-4xl">
-      <div className="mb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-          {titulo}
+    <div className={`${CLASSE_CONTEINER} pb-16 pt-12 md:pb-24 md:pt-16`}>
+      <header className="md:max-w-[792px]">
+        {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
+        <h1 className={CLASSE_TITULO_PAGINA}>
+          <TituloComDestaque titulo={titulo} destaque={destaqueTitulo} />
         </h1>
-        {intro && <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">{intro}</p>}
-      </div>
-      {destaque}
+        {intro && <p className={`mt-4 ${CLASSE_ABERTURA}`}>{intro}</p>}
+      </header>
 
-      <form
-        noValidate
-        onSubmit={handleSubmit(aoValido, aoInvalido)}
-        className="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"
-      >
-        <div className="grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-4">
+      <div className="mt-12 grid grid-cols-1 gap-x-6 gap-y-10 lg:grid-cols-12">
+      <div className="min-w-0 lg:col-span-8">
+      {destaque && <div className="mb-10 [&>div]:mt-0">{destaque}</div>}
+
+      <form noValidate onSubmit={handleSubmit(aoValido, aoInvalido)}>
+        <Secao numero="01" titulo="O que é">
           <Campo nome="tipo" rotulo="Tipo">
             <select {...register('tipo')} {...aria('tipo')} className={CLASSE_CAMPO}>
               <option value="">{tipos.carregando ? 'Carregando…' : 'Selecione'}</option>
@@ -243,11 +297,13 @@ export function IniciativaForm({
             />
             {erro('participantes')}
           </Campo>
+        </Secao>
 
+        <Secao numero="02" titulo="Descrição">
           <Campo
             nome="resumo"
             rotulo="Descrição resumida"
-            largura="largo"
+            largura="total"
             ajuda="Até 280 caracteres. Aparece nas listas."
           >
             <textarea
@@ -260,36 +316,56 @@ export function IniciativaForm({
             {erro('resumo')}
           </Campo>
 
-          <Campo nome="detalhe" rotulo="Descrição detalhada" largura="largo">
+          <Campo nome="detalhe" rotulo="Descrição detalhada" largura="total">
             <textarea
               {...register('detalhe')}
               {...aria('detalhe')}
-              rows={5}
+              rows={6}
               maxLength={LIMITES.detalhe}
               className={CLASSE_CAMPO}
             />
             {erro('detalhe')}
           </Campo>
+        </Secao>
 
-          <Campo nome="inicio" rotulo="Período" largura="largo" agrupado ajuda="Início e término">
+        <Secao numero="03" titulo="Quando e onde">
+          <Campo nome="inicio" rotulo="Período" largura="metade" agrupado ajuda="Início e término">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <input
-                  {...register('inicio')}
-                  {...aria('inicio', 'f-inicio-ajuda')}
-                  aria-label="Data de início"
-                  type="date"
-                  className={CLASSE_CAMPO}
+                <Controller
+                  control={control}
+                  name="inicio"
+                  render={({ field }) => (
+                    <CampoData
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      {...aria('inicio', 'f-inicio-ajuda')}
+                      aria-label="Data de início"
+                      className={CLASSE_CAMPO}
+                    />
+                  )}
                 />
                 {erro('inicio')}
               </div>
               <div>
-                <input
-                  {...register('fim')}
-                  {...aria('fim', 'f-inicio-ajuda')}
-                  aria-label="Data de término"
-                  type="date"
-                  className={CLASSE_CAMPO}
+                <Controller
+                  control={control}
+                  name="fim"
+                  render={({ field }) => (
+                    <CampoData
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      {...aria('fim', 'f-inicio-ajuda')}
+                      aria-label="Data de término"
+                      className={CLASSE_CAMPO}
+                    />
+                  )}
                 />
                 {erro('fim')}
               </div>
@@ -300,28 +376,46 @@ export function IniciativaForm({
             nome="horaInicio"
             rotulo="Horário"
             opcional
-            largura="largo"
+            largura="metade"
             agrupado
             ajuda="Sem horário, a iniciativa aparece como dia inteiro no calendário."
           >
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <input
-                  {...register('horaInicio')}
-                  {...aria('horaInicio', 'f-horaInicio-ajuda')}
-                  aria-label="Hora de início"
-                  type="time"
-                  className={CLASSE_CAMPO}
+                <Controller
+                  control={control}
+                  name="horaInicio"
+                  render={({ field }) => (
+                    <CampoHora
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      {...aria('horaInicio', 'f-horaInicio-ajuda')}
+                      aria-label="Hora de início"
+                      className={CLASSE_CAMPO}
+                    />
+                  )}
                 />
                 {erro('horaInicio')}
               </div>
               <div>
-                <input
-                  {...register('horaFim')}
-                  {...aria('horaFim', 'f-horaInicio-ajuda')}
-                  aria-label="Hora de término"
-                  type="time"
-                  className={CLASSE_CAMPO}
+                <Controller
+                  control={control}
+                  name="horaFim"
+                  render={({ field }) => (
+                    <CampoHora
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      {...aria('horaFim', 'f-horaInicio-ajuda')}
+                      aria-label="Hora de término"
+                      className={CLASSE_CAMPO}
+                    />
+                  )}
                 />
                 {erro('horaFim')}
               </div>
@@ -344,7 +438,7 @@ export function IniciativaForm({
             {erro('periodicidade')}
           </Campo>
 
-          <Campo nome="espaco" rotulo="Espaço utilizado">
+          <Campo nome="espaco" rotulo="Espaço utilizado" largura="largo">
             <input
               {...register('espaco')}
               {...aria('espaco')}
@@ -354,8 +448,10 @@ export function IniciativaForm({
             />
             {erro('espaco')}
           </Campo>
+        </Secao>
 
-          <Campo nome="organizadores" rotulo="Organizadores" largura="largo">
+        <Secao numero="04" titulo="Quem organiza">
+          <Campo nome="organizadores" rotulo="Organizadores" largura="total">
             <input
               {...register('organizadores')}
               {...aria('organizadores')}
@@ -366,7 +462,7 @@ export function IniciativaForm({
             {erro('organizadores')}
           </Campo>
 
-          <Campo nome="membros" rotulo="Membros" opcional largura="largo">
+          <Campo nome="membros" rotulo="Membros" opcional largura="total">
             <input
               {...register('membros')}
               {...aria('membros')}
@@ -376,36 +472,53 @@ export function IniciativaForm({
             />
             {erro('membros')}
           </Campo>
+        </Secao>
 
-          <div className="md:col-span-4">
-            <label className="flex cursor-pointer items-start gap-3 text-sm font-semibold text-gray-900 dark:text-gray-100">
+        <Secao numero="05" titulo="Votação">
+          <div className="md:col-span-6">
+            <label className="flex cursor-pointer items-start gap-3 text-base font-semibold text-cin-preto">
               <input
                 {...register('comVotacao')}
                 {...aria('comVotacao', 'f-comVotacao-ajuda')}
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 cursor-pointer accent-red-700"
+                className={`mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-cin-vermelho ${CLASSE_FOCO}`}
               />
               Enviar para votação geral (tela de like e dislike)
             </label>
-            <p id="f-comVotacao-ajuda" className={`${CLASSE_AJUDA} ml-7`}>
+            <p id="f-comVotacao-ajuda" className={`${CLASSE_AJUDA} ml-8`}>
               Se desmarcar, a iniciativa vai direto para o comitê ao fim do prazo de sugestões, sem
               votação.
             </p>
           </div>
-        </div>
+        </Secao>
 
-        <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+        <div className="mt-12 flex flex-col gap-4 border-t border-cin-fio pt-8 md:flex-row md:items-center md:justify-end md:gap-8">
           {hrefCancelar && (
-            <Link to={hrefCancelar} className={BTN_SECUNDARIO}>
+            <Link
+              to={hrefCancelar}
+              className={`py-3 text-center text-[13px] font-semibold uppercase tracking-[1px] text-cin-texto hover:text-cin-preto hover:underline ${CLASSE_FOCO}`}
+            >
               Cancelar
             </Link>
           )}
-          <button type="submit" disabled={isSubmitting} className={BTN_PRIMARIO}>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className={`${BTN_PRIMARIO} w-full md:w-auto`}
+          >
             {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {rotuloEnvio}
           </button>
         </div>
       </form>
+      </div>
+
+      <div className="lg:col-span-3 lg:col-start-10">
+        <div className="lg:sticky lg:top-24">
+          <ComoFunciona prazos={prazos} comVotacao={comVotacao} />
+        </div>
+      </div>
+      </div>
     </div>
   );
 }

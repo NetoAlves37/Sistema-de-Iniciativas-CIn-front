@@ -1,16 +1,14 @@
 import type { ReactNode } from 'react';
 import type { DetalheIniciativa } from '../iniciativas.types';
-import { fmtPeriodo } from '../../compartilhado';
+import { CLASSE_ROTULO_DADO, fmtPeriodo } from '../../compartilhado';
 import { ROTULO_PERIODICIDADE } from '../rotulos';
 import { useTipos } from '../useTipos';
 
-function Campo({ rotulo, children, largo }: { rotulo: string; children: ReactNode; largo?: boolean }) {
+function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
-    <div className={largo ? 'md:col-span-2' : undefined}>
-      <dt className="text-xs font-semibold tracking-wide text-gray-600 uppercase dark:text-gray-400">
-        {rotulo}
-      </dt>
-      <dd className="mt-0.5 text-sm break-words whitespace-pre-line text-gray-900 dark:text-gray-100">
+    <div>
+      <dt className={CLASSE_ROTULO_DADO}>{rotulo}</dt>
+      <dd className="mt-1 text-base leading-6 break-words whitespace-pre-line text-cin-preto">
         {children}
       </dd>
     </div>
@@ -23,34 +21,34 @@ function formatarPeriodo(d: Pick<DetalheIniciativa, 'inicio' | 'fim' | 'horaInic
   return d.horaInicio && d.horaFim ? `${dias}, das ${d.horaInicio} às ${d.horaFim}` : dias;
 }
 
-/** Grade somente leitura com todos os campos da iniciativa. */
-export function DadosIniciativa({ iniciativa: d }: { iniciativa: DetalheIniciativa }) {
+interface DadosIniciativaProps {
+  iniciativa: DetalheIniciativa;
+  /**
+   * Omite título e descrições, quando a página já os mostra em "Sobre a iniciativa"
+   * (o detalhe). Sem isso, a lista traz todos os campos.
+   */
+  semTextos?: boolean;
+}
+
+/** Lista somente leitura com os campos da iniciativa: rótulo em caixa-alta e valor abaixo. */
+export function DadosIniciativa({ iniciativa: d, semTextos = false }: DadosIniciativaProps) {
   const { visual } = useTipos();
   return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-4">
+    <dl className="grid grid-cols-1 gap-y-5">
       <Campo rotulo="Tipo">{visual(d.tipo).nome}</Campo>
-      <Campo rotulo="Título" largo>
-        {d.titulo}
+      {!semTextos && <Campo rotulo="Título">{d.titulo}</Campo>}
+      <Campo rotulo="Quantidade de participantes">
+        {d.participantes || '—'}
+        {d.participantes > 0 && <span> pessoas</span>}
       </Campo>
-      <Campo rotulo="Quantidade de participantes">{d.participantes || '—'}</Campo>
-      <Campo rotulo="Descrição resumida" largo>
-        {d.resumo || '—'}
-      </Campo>
-      <Campo rotulo="Descrição detalhada" largo>
-        {d.detalhe || '—'}
-      </Campo>
-      <Campo rotulo="Período" largo>
-        {formatarPeriodo(d)}
-      </Campo>
+      {!semTextos && <Campo rotulo="Descrição resumida">{d.resumo || '—'}</Campo>}
+      {!semTextos && <Campo rotulo="Descrição detalhada">{d.detalhe || '—'}</Campo>}
+      <Campo rotulo="Período">{formatarPeriodo(d)}</Campo>
       <Campo rotulo="Periodicidade">{ROTULO_PERIODICIDADE[d.periodicidade]}</Campo>
       <Campo rotulo="Espaço utilizado">{d.espaco || '—'}</Campo>
-      <Campo rotulo="Organizadores" largo>
-        {d.organizadores || '—'}
-      </Campo>
-      <Campo rotulo="Membros" largo>
-        {d.membros || '—'}
-      </Campo>
-      <Campo rotulo="Votação geral" largo>
+      <Campo rotulo="Organizadores">{d.organizadores || '—'}</Campo>
+      <Campo rotulo="Membros">{d.membros || '—'}</Campo>
+      <Campo rotulo="Votação geral">
         {d.comVotacao ? 'Sim' : 'Não: segue direto para o comitê ao fim das sugestões'}
       </Campo>
     </dl>

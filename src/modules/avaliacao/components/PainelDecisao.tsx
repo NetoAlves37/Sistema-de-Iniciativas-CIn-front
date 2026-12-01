@@ -7,8 +7,10 @@ import {
   CLASSE_CAMPO,
   CLASSE_CARTAO,
   CLASSE_ERRO,
-  CLASSE_TITULO_SECAO,
+  CLASSE_ROTULO,
+  Eyebrow,
 } from '../../compartilhado';
+import { MiniVotos } from '../../votacao';
 
 export const LIMITE_JUSTIFICATIVA = 2000;
 const MENSAGEM_JUSTIFICATIVA = 'A justificativa é obrigatória para reprovar.';
@@ -25,6 +27,8 @@ interface PainelDecisaoProps {
   erroJustificativa?: string | null;
   aoAprovar: () => Promise<boolean>;
   aoReprovar: (justificativa: string) => Promise<boolean>;
+  /** Resumo da votação mostrado no topo do cartão (opcional). */
+  votos?: { comVotacao: boolean; likes: number; dislikes: number };
 }
 
 /** Decisão do comitê (só aparece para quem é do comitê, com a iniciativa em análise). */
@@ -36,6 +40,7 @@ export function PainelDecisao({
   erroJustificativa,
   aoAprovar,
   aoReprovar,
+  votos,
 }: PainelDecisaoProps) {
   const [confirmando, setConfirmando] = useState(false);
   const [reprovando, setReprovando] = useState(false);
@@ -63,25 +68,43 @@ export function PainelDecisao({
   };
 
   return (
-    <section aria-labelledby="titulo-decisao" className={CLASSE_CARTAO}>
-      <h2 id="titulo-decisao" className={CLASSE_TITULO_SECAO}>
+    <section
+      aria-labelledby="titulo-decisao"
+      className={`${CLASSE_CARTAO} border-t-4 border-cin-vermelho-escuro md:px-8`}
+    >
+      <Eyebrow como="h2" id="titulo-decisao">
         Decisão do comitê
-      </h2>
+      </Eyebrow>
+
+      {votos && (
+        <p className="mt-4 flex flex-wrap items-center gap-3 text-sm text-cin-texto">
+          {votos.comVotacao ? (
+            <>
+              <span>Votação:</span>
+              <MiniVotos likes={votos.likes} dislikes={votos.dislikes} />
+            </>
+          ) : (
+            <span className="rounded-[2px] bg-cin-cinza px-2 py-1 text-[11px] font-semibold uppercase leading-none tracking-[1px] text-cin-texto">
+              Sem votação
+            </span>
+          )}
+        </p>
+      )}
 
       {podeDecidir ? (
-        <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">
+        <p className="mt-4 text-sm text-cin-texto">
           Registre a decisão tomada na reunião do comitê. Basta um registro.
         </p>
       ) : (
-        <p role="alert" className="mt-1 text-sm font-medium text-red-700 dark:text-red-400">
+        <p role="alert" className="mt-4 text-sm font-semibold text-cin-vermelho-texto">
           {motivoNaoPodeDecidir ?? 'Você não pode registrar a decisão desta iniciativa.'}
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-6 grid grid-cols-2 gap-3">
         <button
           type="button"
-          className={BTN_APROVAR}
+          className={`${BTN_APROVAR} px-3`}
           disabled={!podeDecidir || carregando}
           onClick={() => setConfirmando(true)}
         >
@@ -89,7 +112,7 @@ export function PainelDecisao({
         </button>
         <button
           type="button"
-          className={BTN_PRIMARIO}
+          className={`${BTN_SECUNDARIO} px-3`}
           disabled={!podeDecidir || carregando}
           aria-expanded={reprovando}
           aria-controls="caixa-justificativa"
@@ -100,11 +123,8 @@ export function PainelDecisao({
       </div>
 
       {podeDecidir && reprovando && (
-        <div id="caixa-justificativa" className="mt-4">
-          <label
-            htmlFor="justificativa"
-            className="mb-1 block text-sm font-semibold text-gray-900 dark:text-gray-100"
-          >
+        <div id="caixa-justificativa" className="mt-6">
+          <label htmlFor="justificativa" className={CLASSE_ROTULO}>
             Justificativa
           </label>
           <textarea
@@ -126,7 +146,7 @@ export function PainelDecisao({
               {erro}
             </p>
           )}
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <button
               type="button"
               className={BTN_PRIMARIO}

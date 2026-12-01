@@ -7,7 +7,8 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   // docs-site é um projeto Next.js separado, com as próprias dependências e regras.
-  globalIgnores(['dist', 'docs-site']),
+  // coverage/ é o relatório gerado por `npm run test:cov`.
+  globalIgnores(['dist', 'docs-site', 'coverage']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

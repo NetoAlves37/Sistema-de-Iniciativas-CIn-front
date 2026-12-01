@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { ApiError } from '../../../services/api';
-import { FormularioTipo, validarTipo } from './FormularioTipo';
+import { validarTipo } from '../tipo.validacao';
+import { FormularioTipo } from './FormularioTipo';
 
 const { toast } = vi.hoisted(() => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@cincoders/cinnamon', () => ({ toast }));

@@ -61,3 +61,6 @@ docs/DECISOES.md
 docs/QUALIDADE.md
 docs/RASTREABILIDADE.md
 docs/RELATORIO_FINAL.md
+
+# Relatório de cobertura (npm run test:cov)
+coverage

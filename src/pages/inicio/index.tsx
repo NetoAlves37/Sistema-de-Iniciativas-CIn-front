@@ -1,30 +1,62 @@
+import type { ReactNode } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
-  IniciativaRow,
+  BTN_PILULA_BRANCA,
+  BTN_PRIMARIO,
+  BTN_SECUNDARIO,
+  CLASSE_CONTEINER,
+  CLASSE_TITULO_SECAO,
+  CabecalhoPagina,
+  Eyebrow,
+} from '../../modules/compartilhado';
+import {
   type OrdenacaoIniciativas,
   type StatusIniciativa,
   useIniciativas,
 } from '../../modules/iniciativas';
 import { PERFIL_LABELS, useMe } from '../../modules/identidade';
 import { Links } from '../../utils/enums';
+import { CartaoAndamento, CartaoVotacao } from './CartoesInicio';
 
 const LIMITE_POR_SECAO = 10;
 const RECARGA_MS = 60_000;
 
 interface SecaoProps {
   id: string;
-  titulo: string;
+  /** Rótulo da seção (h2). Dá o nome da região. */
+  rotulo: ReactNode;
+  /** Nome da região quando o rótulo visível é mais curto que ele. */
+  nomeRegiao?: string;
+  /** Frase grande abaixo do rótulo, com o destaque em `<em>`. */
+  frase: ReactNode;
+  /** A frase repete o rótulo e fica escondida dos leitores de tela. */
+  fraseRepeteRotulo?: boolean;
   dica: string;
   status: StatusIniciativa;
   ordenar: OrdenacaoIniciativas;
   vazio: string;
   ranking?: boolean;
-  rotuloPrazo: string;
+  /** Fundo da faixa e colunas da grade de cartões. */
+  faixa: string;
+  colunas: string;
 }
 
 /** Seção de lista do início: 10 itens por vez, "Ver mais", estados de carregando e erro. */
-function Secao({ id, titulo, dica, status, ordenar, vazio, ranking, rotuloPrazo }: SecaoProps) {
+function Secao({
+  id,
+  rotulo,
+  nomeRegiao,
+  frase,
+  fraseRepeteRotulo,
+  dica,
+  status,
+  ordenar,
+  vazio,
+  ranking,
+  faixa,
+  colunas,
+}: SecaoProps) {
   const lista = useIniciativas(
     { status, ordenar },
     { limit: LIMITE_POR_SECAO, recarregarACada: RECARGA_MS },
@@ -33,72 +65,75 @@ function Secao({ id, titulo, dica, status, ordenar, vazio, ranking, rotuloPrazo 
 
   return (
     <section
-      aria-labelledby={id}
-      className="mb-6 rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"
+      aria-labelledby={nomeRegiao ? undefined : id}
+      aria-label={nomeRegiao}
+      className={`py-12 md:py-16 ${faixa}`}
     >
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id} className="text-xl font-bold text-gray-900 dark:text-gray-100">
-          {titulo}
-        </h2>
-        <span className="text-sm text-gray-600 dark:text-gray-400">{dica}</span>
-      </div>
+      <div className={CLASSE_CONTEINER}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
+          <Eyebrow como="h2" id={id}>
+            {rotulo}
+          </Eyebrow>
+          <span className="text-sm text-cin-texto">{dica}</span>
+        </div>
+        <p
+          aria-hidden={fraseRepeteRotulo || undefined}
+          className={`mt-4 ${CLASSE_TITULO_SECAO} [&_em]:italic`}
+        >
+          {frase}
+        </p>
 
-      <div aria-live="polite" aria-busy={isLoading}>
-        {isLoading && <p className="py-4 text-gray-600 dark:text-gray-400">Carregando…</p>}
+        <div aria-live="polite" aria-busy={isLoading} className="mt-8">
+          {isLoading && <p className="py-4 text-cin-texto">Carregando…</p>}
 
-        {!isLoading && error && items.length === 0 && (
-          <div role="alert" className="flex flex-col items-start gap-3 py-2">
-            <p className="text-red-700 dark:text-red-400">{error.message}</p>
+          {!isLoading && error && items.length === 0 && (
+            <div role="alert" className="flex flex-col items-start gap-4 py-2">
+              <p className="font-semibold text-cin-vermelho-texto">{error.message}</p>
+              <button type="button" onClick={reload} className={BTN_SECUNDARIO}>
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                Tentar de novo
+              </button>
+            </div>
+          )}
+
+          {!isLoading && !error && items.length === 0 && (
+            <p className="py-4 text-cin-texto">{vazio}</p>
+          )}
+
+          {items.length > 0 && (
+            <ul className={`grid gap-6 ${colunas}`}>
+              {items.map((iniciativa, indice) => (
+                <li key={iniciativa.id} className="flex">
+                  {ranking ? (
+                    <CartaoVotacao iniciativa={iniciativa} rank={indice + 1} />
+                  ) : (
+                    <CartaoAndamento iniciativa={iniciativa} />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {error && items.length > 0 && (
+            <p role="alert" className="mt-4 text-sm font-semibold text-cin-vermelho-texto">
+              {error.message}
+            </p>
+          )}
+        </div>
+
+        {temMais && (
+          <div className="mt-8 flex justify-center">
             <button
               type="button"
-              onClick={reload}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-red-500 focus:outline-none dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+              onClick={verMais}
+              disabled={isLoadingMore}
+              className={`${BTN_SECUNDARIO} w-full md:w-auto`}
             >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              Tentar de novo
+              {isLoadingMore ? 'Carregando…' : 'Ver mais'}
             </button>
           </div>
         )}
-
-        {!isLoading && !error && items.length === 0 && (
-          <p className="py-4 text-gray-600 dark:text-gray-400">{vazio}</p>
-        )}
-
-        {items.length > 0 && (
-          <ul>
-            {items.map((iniciativa, indice) => (
-              <li key={iniciativa.id}>
-                <IniciativaRow
-                  iniciativa={iniciativa}
-                  rank={ranking ? indice + 1 : undefined}
-                  mostrarVotos={ranking}
-                  mostrarSugestoes={!ranking}
-                  rotuloPrazo={rotuloPrazo}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {error && items.length > 0 && (
-          <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
-            {error.message}
-          </p>
-        )}
       </div>
-
-      {temMais && (
-        <div className="mt-4 flex justify-center">
-          <button
-            type="button"
-            onClick={verMais}
-            disabled={isLoadingMore}
-            className="cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-red-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-          >
-            {isLoadingMore ? 'Carregando…' : 'Ver mais'}
-          </button>
-        </div>
-      )}
     </section>
   );
 }
@@ -107,49 +142,86 @@ function Secao({ id, titulo, dica, status, ordenar, vazio, ranking, rotuloPrazo 
 export default function InicioPage() {
   const { me } = useMe();
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col justify-between gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-center dark:border-gray-800">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100">
-            Iniciativas da comunidade
-          </h1>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Sugira melhorias nas iniciativas em andamento e vote nas que estão em votação. Os votos
-            mostram o interesse do público e não decidem a aprovação.
-          </p>
+    <div>
+      <div className={`${CLASSE_CONTEINER} pb-12 pt-12 md:pb-16 md:pt-16`}>
+        <CabecalhoPagina
+          eyebrow="Sistema de Iniciativas CIn"
+          titulo="Iniciativas da comunidade"
+          destaque="comunidade"
+          abertura="Sugira melhorias nas iniciativas em andamento e vote nas que estão em votação. Os votos mostram o interesse do público e não decidem a aprovação."
+          acao={
+            <Link to={Links.SUBMETER} className={BTN_PRIMARIO}>
+              Submeter iniciativa
+            </Link>
+          }
+        >
           {me && (
-            <p data-testid="usuario-conectado" className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-              Conectado como <strong>{me.nome}</strong> ({PERFIL_LABELS[me.perfil]})
+            <p data-testid="usuario-conectado" className="mt-6 text-sm text-cin-texto">
+              Conectado como <strong className="font-semibold text-cin-preto">{me.nome}</strong> (
+              {PERFIL_LABELS[me.perfil]})
             </p>
           )}
-        </div>
-        <Link
-          to={Links.SUBMETER}
-          className="inline-flex shrink-0 items-center justify-center rounded-lg bg-red-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-        >
-          Submeter iniciativa
-        </Link>
+        </CabecalhoPagina>
       </div>
 
       <Secao
         id="secao-votacao"
-        titulo="Em votação"
+        rotulo="Em votação"
+        frase={
+          <>
+            Vote no que você quer ver <em>acontecer</em>
+          </>
+        }
         dica="Ordenadas por relevância"
         status="EM_VOTACAO"
         ordenar="relevancia"
         vazio="Nenhuma iniciativa em votação agora."
         ranking
-        rotuloPrazo="Encerra em"
+        faixa="bg-cin-cinza-suave"
+        colunas="md:grid-cols-2"
       />
       <Secao
         id="secao-andamento"
-        titulo="Em andamento: abertas a sugestões"
+        rotulo={
+          <>
+            Em andamento<span className="sr-only">: abertas a sugestões</span>
+          </>
+        }
+        nomeRegiao="Em andamento: abertas a sugestões"
+        frase={
+          <>
+            Abertas a <em>sugestões</em>
+          </>
+        }
+        fraseRepeteRotulo
         dica="Ordenadas pelo prazo mais próximo"
         status="EM_ANDAMENTO"
         ordenar="prazo"
         vazio="Nenhuma iniciativa recebendo sugestões agora."
-        rotuloPrazo="Sugestões até"
+        faixa="bg-cin-superficie"
+        colunas="md:grid-cols-2 lg:grid-cols-4"
       />
+
+      <section aria-labelledby="convite-submeter" className="bg-cin-vermelho py-12 md:py-16">
+        <div className={`${CLASSE_CONTEINER} text-center`}>
+          <h2
+            id="convite-submeter"
+            className="text-[2rem] font-light leading-10 text-white md:text-[2.5rem] md:leading-[48px] [&_em]:italic"
+          >
+            Tem uma ideia para o <em>CIn</em>?
+          </h2>
+          <p className="mt-2 text-base text-white md:text-lg">
+            Proponha uma atividade. A comunidade sugere melhorias e o comitê decide.
+          </p>
+          <Link
+            to={Links.SUBMETER}
+            aria-label="Submeter iniciativa para o CIn"
+            className={`${BTN_PILULA_BRANCA} mt-8 w-full md:w-auto`}
+          >
+            Submeter iniciativa
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

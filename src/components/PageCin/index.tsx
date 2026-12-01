@@ -99,7 +99,10 @@ export default function PageCin({ auth, permittedRoles, children }: PageCinProps
       centralized={false}
       haveToast={false} // Toasts already handled in App.tsx
     >
-      <MeProvider>{children ?? <Outlet />}</MeProvider>
+      {/* Open Sans e cores do CIn só no conteúdo; a moldura da cinnamon fica como está. */}
+      <div className="cin-conteudo">
+        <MeProvider>{children ?? <Outlet />}</MeProvider>
+      </div>
     </PageWithAuth>
   );
 }

@@ -63,9 +63,13 @@ describe('iniciativaSchema (RN-01)', () => {
     expect(erros({ [campo]: valor })).toEqual({ [campo]: mensagem });
   });
 
-  it('tipo e periodicidade fora da lista são rejeitados', () => {
-    expect(erros({ tipo: 'OUTRO' }).tipo).toBe('Selecione o tipo.');
+  it('periodicidade fora da lista é rejeitada', () => {
     expect(erros({ periodicidade: 'ANUAL' }).periodicidade).toBe('Selecione a periodicidade.');
+  });
+
+  it('tipo é um cadastro: qualquer código escolhido passa (o backend confere se está ativo)', () => {
+    expect(erros({ tipo: 'LIGA' })).toEqual({});
+    expect(erros({ tipo: '   ' }).tipo).toBe('Selecione o tipo.');
   });
 
   it.each([
@@ -143,6 +147,26 @@ describe('iniciativaSchema (RN-02)', () => {
 
   it('RN-02.6: sem horas passa', () => {
     expect(erros({ horaInicio: '', horaFim: '' })).toEqual({});
+  });
+
+  it('data incompleta ou que não existe falha', () => {
+    expect(erros({ inicio: '10/02/20', fim: '2099-02-31' })).toEqual({
+      inicio: MENSAGENS.dataInvalida,
+      fim: MENSAGENS.dataInvalida,
+    });
+  });
+
+  it('hora fora do padrão 24h (hh:mm) falha', () => {
+    expect(erros({ horaInicio: '00:00', horaFim: '23:59' })).toEqual({});
+    expect(erros({ horaInicio: '24:00', horaFim: '23:59' })).toEqual({
+      horaInicio: MENSAGENS.horaInvalida,
+    });
+    expect(erros({ horaInicio: '09:00', horaFim: '9:3' })).toEqual({
+      horaFim: MENSAGENS.horaInvalida,
+    });
+    expect(erros({ horaInicio: '09:60', horaFim: '10:00' })).toEqual({
+      horaInicio: MENSAGENS.horaInvalida,
+    });
   });
 
   it('mostra erros de campo e de regra entre campos ao mesmo tempo', () => {

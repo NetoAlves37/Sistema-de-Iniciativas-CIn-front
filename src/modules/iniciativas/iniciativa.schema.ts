@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import {
+  ehDiaIso,
+  ehHora24h,
+  MENSAGEM_DATA_INVALIDA,
+  MENSAGEM_HORA_INVALIDA,
+} from '../compartilhado';
 import type { DadosIniciativaInput, DetalheIniciativa, TipoIniciativa } from './iniciativas.types';
 import { PERIODICIDADES } from './rotulos';
 
@@ -30,7 +36,24 @@ export const MENSAGENS = {
   horaFimFaltando: 'Informe a hora de término ou apague a de início.',
   horaInicioFaltando: 'Informe a hora de início ou apague a de término.',
   horaFimNaoPosterior: 'A hora de término deve ser posterior à de início.',
+  horaInvalida: MENSAGEM_HORA_INVALIDA,
+  dataInvalida: MENSAGEM_DATA_INVALIDA,
 } as const;
+
+/** Hora de 24h `HH:mm`; vazio = sem horário. */
+const hora = () =>
+  z
+    .string()
+    .trim()
+    .refine((v) => v === '' || ehHora24h(v), MENSAGENS.horaInvalida);
+
+/** Dia `YYYY-MM-DD` (o campo de data entrega o texto digitado enquanto a data não é válida). */
+const dia = (obrigatorio: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, obrigatorio)
+    .refine((v) => v === '' || ehDiaIso(v), MENSAGENS.dataInvalida);
 
 const excede = (limite: number) => `Use no máximo ${limite} caracteres.`;
 
@@ -61,10 +84,10 @@ export const iniciativaSchema = z
     }),
     resumo: textoObrigatorio(MENSAGENS.resumo, LIMITES.resumo),
     detalhe: textoObrigatorio(MENSAGENS.detalhe, LIMITES.detalhe),
-    inicio: z.string().trim().min(1, MENSAGENS.inicio),
-    fim: z.string().trim().min(1, MENSAGENS.fim),
-    horaInicio: z.string().trim(),
-    horaFim: z.string().trim(),
+    inicio: dia(MENSAGENS.inicio),
+    fim: dia(MENSAGENS.fim),
+    horaInicio: hora(),
+    horaFim: hora(),
     periodicidade: z
       .string()
       .refine((v) => (PERIODICIDADES as string[]).includes(v), MENSAGENS.periodicidade),
@@ -74,7 +97,7 @@ export const iniciativaSchema = z
     comVotacao: z.boolean(),
   })
   .superRefine((v, ctx) => {
-    if (v.inicio && v.fim && v.fim < v.inicio) {
+    if (ehDiaIso(v.inicio) && ehDiaIso(v.fim) && v.fim < v.inicio) {
       ctx.addIssue({ code: 'custom', path: ['fim'], message: MENSAGENS.fimAntesDoInicio });
     }
     if (v.horaInicio && !v.horaFim) {
@@ -83,7 +106,8 @@ export const iniciativaSchema = z
     if (!v.horaInicio && v.horaFim) {
       ctx.addIssue({ code: 'custom', path: ['horaInicio'], message: MENSAGENS.horaInicioFaltando });
     }
-    if (v.horaInicio && v.horaFim && v.horaFim <= v.horaInicio) {
+    const horasValidas = ehHora24h(v.horaInicio) && ehHora24h(v.horaFim);
+    if (horasValidas && v.horaFim <= v.horaInicio) {
       ctx.addIssue({ code: 'custom', path: ['horaFim'], message: MENSAGENS.horaFimNaoPosterior });
     }
   });

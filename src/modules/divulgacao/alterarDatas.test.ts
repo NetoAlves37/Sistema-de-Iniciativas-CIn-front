@@ -109,4 +109,14 @@ describe('validarDatas', () => {
       horaFim: 'A hora de término deve ser posterior à de início.',
     });
   });
+
+  it('recusa data incompleta ou inexistente e hora fora de 00:00–23:59', () => {
+    expect(validarDatas({ ...validas, inicio: '10/11/20', fim: '2026-02-30' })).toEqual({
+      inicio: 'Informe uma data válida no formato dd/mm/aaaa.',
+      fim: 'Informe uma data válida no formato dd/mm/aaaa.',
+    });
+    expect(validarDatas({ ...validas, horaInicio: '25:00' })).toEqual({
+      horaInicio: 'Informe a hora no formato hh:mm, de 00:00 a 23:59.',
+    });
+  });
 });

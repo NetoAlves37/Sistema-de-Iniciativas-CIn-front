@@ -27,8 +27,16 @@ jobs:
       - name: Typecheck
         run: npx tsc -b
 
-      - name: Testes
-        run: npm test
+      - name: Testes (com cobertura)
+        run: npm run test:cov
+
+      - name: Publicar o relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-frontend
+          path: coverage/
+          if-no-files-found: ignore
 
       - name: Build
         run: npm run build
@@ -36,3 +44,78 @@ jobs:
           VITE_API_URL: http://localhost:3000/sistema-de-iniciativas-cin/api/v1
           VITE_BASE_URL: /sistema-de-iniciativas-cin
           VITE_KEYCLOAK_JSON: '{"realm":"Local","auth-server-url":"http://localhost:8080/auth/","ssl-required":"external","resource":"sistema-de-iniciativas-cin-front","public-client":true,"confidential-port":0}'
+
+  # Smoke e auditoria de acessibilidade no navegador (Playwright), contra Keycloak + API + front
+  # reais. Precisa do repositório do backend: com ele privado, cadastre o secret
+  # BACKEND_REPO_TOKEN (token com leitura no repositório do back).
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: verify
+
+    env:
+      VITE_API_URL: http://localhost:3000/sistema-de-iniciativas-cin/api/v1
+      VITE_BASE_URL: /sistema-de-iniciativas-cin
+      VITE_KEYCLOAK_JSON: '{"realm":"Local","auth-server-url":"http://localhost:8080/auth/","ssl-required":"external","resource":"sistema-de-iniciativas-cin-front","public-client":true,"confidential-port":0}'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NetoAlves37/Sistema-de-Iniciativas-CIn-back
+          ref: main
+          path: backend
+          token: ${{ secrets.BACKEND_REPO_TOKEN || github.token }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
+
+      - name: Subir Postgres e Keycloak (docker compose do backend)
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          docker compose up -d postgres keycloak-db keycloak
+
+      - name: Instalar o backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run prisma:generate
+        env:
+          HUSKY: '0'
+
+      - name: Instalar o frontend e o Chromium do Playwright
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Esperar o Keycloak importar o realm
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/auth/realms/Local/.well-known/openid-configuration > /dev/null; then
+              echo "Keycloak pronto"; exit 0
+            fi
+            sleep 5
+          done
+          echo "Keycloak não respondeu em 5 minutos"; docker compose -f backend/docker-compose.yml logs keycloak; exit 1
+
+      - name: Smoke e acessibilidade (Playwright)
+        working-directory: frontend
+        run: npm run e2e
+
+      - name: Publicar o relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: frontend/test-results/
+          if-no-files-found: ignore

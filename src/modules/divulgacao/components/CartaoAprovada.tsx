@@ -4,38 +4,57 @@ import {
   type ResumoIniciativa,
   ROTULO_PERIODICIDADE,
   TipoChip,
-  useTipos,
 } from '../../iniciativas';
-import { fmtPeriodo } from '../../compartilhado';
+import {
+  BarraAcao,
+  CLASSE_CARTAO_COM_BARRA,
+  CLASSE_TITULO_CARTAO,
+  fmtInstante,
+  fmtPeriodo,
+} from '../../compartilhado';
 
-/** Cartão de iniciativa aprovada: capa colorida pelo tipo com a inicial do título. */
+const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+
+/**
+ * Cartão de iniciativa aprovada (prancha 08): bloco com a data de início, etiqueta do tipo,
+ * título, período, espaço, data da aprovação e a barra para o detalhe. O cartão inteiro é o link.
+ */
 export function CartaoAprovada({ iniciativa }: { iniciativa: ResumoIniciativa }) {
-  const inicial = iniciativa.titulo.trim().charAt(0).toUpperCase();
   const periodicidade = ROTULO_PERIODICIDADE[iniciativa.periodicidade].toLowerCase();
-  const { cor, corTexto } = useTipos().visual(iniciativa.tipo);
+  const [ano, mes, dia] = iniciativa.inicio.slice(0, 10).split('-');
 
   return (
-    <Link
-      to={linkDetalhe(iniciativa.id)}
-      className="flex w-full flex-col overflow-hidden rounded-md border border-gray-200 bg-white text-inherit no-underline hover:border-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-gray-800 dark:bg-gray-900"
-    >
-      <span
-        aria-hidden="true"
-        className="grid h-[120px] place-items-center text-[2.4rem] font-extrabold"
-        style={{ backgroundColor: cor, color: corTexto }}
-      >
-        {inicial}
-      </span>
-      <span className="grid gap-1 px-3.5 py-3">
-        <span>
-          <TipoChip tipo={iniciativa.tipo} />
+    <Link to={linkDetalhe(iniciativa.id)} className={CLASSE_CARTAO_COM_BARRA}>
+      <span className="grid flex-1 grid-cols-[auto_1fr] content-start gap-x-6 px-6 pb-6 pt-6">
+        {/* Cabeçalho: etiqueta e título à direita; o bloco de data é posto à esquerda pelo grid. */}
+        <span className="col-start-2 row-start-1 min-w-0 border-l border-cin-fio pl-6">
+          <span>
+            <TipoChip tipo={iniciativa.tipo} />
+          </span>
+          <span className={`mt-2 block ${CLASSE_TITULO_CARTAO}`}>{iniciativa.titulo}</span>
         </span>
-        <b className="text-base text-gray-900 dark:text-gray-100">{iniciativa.titulo}</b>
-        <span className="text-sm text-gray-600 dark:text-gray-400">
-          {fmtPeriodo(iniciativa.inicio, iniciativa.fim)}, {periodicidade}
+        {/* A data já está no período, abaixo: o bloco é só o destaque visual. */}
+        <span aria-hidden="true" className="col-start-1 row-start-1 flex flex-col items-start">
+          <span className="text-5xl font-light leading-[56px] text-cin-vermelho-texto">{dia}</span>
+          <span className="text-xs font-semibold tracking-[1.5px] text-cin-texto">
+            {MESES[Number(mes) - 1]} · {ano}
+          </span>
         </span>
-        <span className="text-sm text-gray-600 dark:text-gray-400">{iniciativa.espaco}</span>
+
+        <span className="col-span-2 mt-6 grid gap-1.5 text-sm text-cin-texto">
+          <span>
+            {fmtPeriodo(iniciativa.inicio, iniciativa.fim)}, {periodicidade}
+          </span>
+          <span className="text-cin-preto">{iniciativa.espaco}</span>
+          {iniciativa.decididaEm && (
+            <span>
+              Aprovada em{' '}
+              <span className="text-cin-preto">{fmtInstante(iniciativa.decididaEm).slice(0, 10)}</span>
+            </span>
+          )}
+        </span>
       </span>
+      <BarraAcao>Ver iniciativa</BarraAcao>
     </Link>
   );
 }

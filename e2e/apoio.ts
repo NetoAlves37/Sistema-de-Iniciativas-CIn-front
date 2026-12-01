@@ -6,6 +6,9 @@ export const diaRelativo = (dias: number) =>
   formatoDia.format(new Date(Date.now() + dias * 24 * 60 * 60 * 1000));
 export const hoje = diaRelativo(0);
 
+/** `YYYY-MM-DD` → `dd/mm/aaaa`, como os campos de data mostram e recebem. */
+export const paraBr = (dia: string) => dia.split('-').reverse().join('/');
+
 /** Abre um contexto isolado e faz login no Keycloak com a senha igual ao usuário. */
 export async function entrar(browser: Browser, usuario: string): Promise<Page> {
   const contexto = await browser.newContext();
@@ -64,8 +67,8 @@ export async function submeter(pagina: Page, dados: DadosSubmissao): Promise<str
   await pagina.locator('#f-participantes').fill('30');
   await pagina.locator('#f-resumo').fill('Iniciativa criada pelo E2E no navegador.');
   await pagina.locator('#f-detalhe').fill('Descrição detalhada da iniciativa criada pelo E2E.');
-  await pagina.getByLabel('Data de início').fill(dados.dia ?? hoje);
-  await pagina.getByLabel('Data de término').fill(dados.dia ?? hoje);
+  await pagina.getByLabel('Data de início').fill(paraBr(dados.dia ?? hoje));
+  await pagina.getByLabel('Data de término').fill(paraBr(dados.dia ?? hoje));
   if (dados.horaInicio) await pagina.getByLabel('Hora de início').fill(dados.horaInicio);
   if (dados.horaFim) await pagina.getByLabel('Hora de término').fill(dados.horaFim);
   await pagina.locator('#f-periodicidade').selectOption('EVENTO_UNICO');

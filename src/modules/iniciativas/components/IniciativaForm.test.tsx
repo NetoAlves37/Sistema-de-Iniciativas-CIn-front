@@ -32,8 +32,8 @@ function preencherTudo() {
   digitar('Quantidade de participantes', '80');
   digitar('Descrição resumida', 'Palestras e oficinas.');
   digitar('Descrição detalhada', 'Detalhes da semana.');
-  digitar('Data de início', '2099-02-10');
-  digitar('Data de término', '2099-02-12');
+  digitar('Data de início', '10/02/2099');
+  digitar('Data de término', '12/02/2099');
   digitar('Periodicidade', 'EVENTO_UNICO');
   digitar('Espaço utilizado', 'Auditório do CIn');
   digitar('Organizadores', 'Ana, Bruno');
@@ -170,7 +170,7 @@ describe('IniciativaForm', () => {
   it('mostra as regras de datas e horários (RN-02) no campo certo', async () => {
     montar();
     preencherTudo();
-    digitar('Data de término', '2099-02-01');
+    digitar('Data de término', '01/02/2099');
     digitar('Hora de início', '10:00');
     enviar();
     expect(

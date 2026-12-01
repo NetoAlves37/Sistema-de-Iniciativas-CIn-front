@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { PainelDecisao, useDecisao } from '../../modules/avaliacao';
+import { DecisaoRegistrada, PainelDecisao, useDecisao } from '../../modules/avaliacao';
 import { PERFIL_LABELS, useMe } from '../../modules/identidade';
 import {
   CalloutStatus,
@@ -14,14 +14,20 @@ import {
   useIniciativa,
 } from '../../modules/iniciativas';
 import {
-  BTN_PRIMARIO,
   BTN_SECUNDARIO,
-  CLASSE_CARTAO,
-  CLASSE_TITULO_SECAO,
+  CLASSE_CARTAO_SUAVE,
+  CLASSE_CONTEINER,
+  CLASSE_FOCO,
+  Eyebrow,
+  fmtDia,
 } from '../../modules/compartilhado';
 import { PainelSugestoes, useComentarios } from '../../modules/refinamento';
 import { PainelVotos, painelVotosVisivel, useVoto } from '../../modules/votacao';
 import { Links, linkEditar } from '../../utils/enums';
+
+/** Etiqueta cinza (sem votação, ciclo), no mesmo formato das de tipo e status. */
+const CLASSE_ETIQUETA_CINZA =
+  'inline-block whitespace-nowrap rounded-[2px] bg-cin-cinza px-2 py-1 text-[11px] font-semibold uppercase leading-none tracking-[1px] text-cin-texto';
 
 /** `/iniciativas/:id`: situação, dados, decisão do comitê, votos, sugestões e histórico. */
 export default function DetalhePage() {
@@ -30,9 +36,9 @@ export default function DetalhePage() {
 
   if (!iniciativa) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className={`${CLASSE_CONTEINER} py-12 md:py-16`}>
         {isLoading && !error ? (
-          <p role="status" className="text-sm text-gray-700 dark:text-gray-300">
+          <p role="status" className="text-base text-cin-texto">
             Carregando…
           </p>
         ) : (
@@ -72,6 +78,7 @@ function Detalhe({ iniciativa: it, reload }: DetalheProps) {
   const voltar = () => (location.key === 'default' ? navigate(Links.INICIO) : navigate(-1));
   const { permissoes } = it;
   const mostrarDecisao = Boolean(me?.ehComite) && it.status === 'EM_ANALISE';
+  const mostrarDecisaoRegistrada = it.status === 'APROVADA' && it.decisao !== null;
   const mostrarVotos = painelVotosVisivel(it.status, it.votos.likes + it.votos.dislikes);
   const temAcoes =
     permissoes.podeEditar ||
@@ -79,106 +86,142 @@ function Detalhe({ iniciativa: it, reload }: DetalheProps) {
     (it.status === 'APROVADA' && Boolean(it.googleAgendaUrl));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6 lg:px-8">
+    <div className={`${CLASSE_CONTEINER} pb-16 pt-10 md:pb-24 md:pt-12`}>
       <header>
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={voltar}
-            aria-label="Voltar"
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg border border-gray-300 text-gray-800 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
-          <h1 className="rounded-full bg-gray-100 px-4 py-1.5 text-lg font-bold break-words text-gray-900 dark:bg-gray-800 dark:text-gray-100">
-            {it.titulo}
-          </h1>
-          <StatusBadge status={it.status} />
-        </div>
-        <p className="mt-3 flex flex-wrap items-center gap-3 text-sm text-gray-700 dark:text-gray-300">
+        <button
+          type="button"
+          onClick={voltar}
+          className={`inline-flex cursor-pointer items-center gap-2 bg-transparent p-0 text-[13px] font-semibold uppercase tracking-[1px] text-cin-vermelho-texto hover:underline ${CLASSE_FOCO}`}
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Voltar
+        </button>
+
+        <div className="mt-8 flex flex-wrap items-center gap-2">
           <TipoChip tipo={it.tipo} />
-          <span>
-            Proposta por <strong>{it.autor.nome}</strong> ({PERFIL_LABELS[it.autor.perfil]})
-          </span>
-          {it.ciclo > 1 && <span>Ciclo {it.ciclo}</span>}
-          {!it.comVotacao && (
-            <span className="rounded-[3px] bg-gray-200 px-2 py-px text-xs font-semibold text-gray-900 dark:bg-gray-700 dark:text-gray-100">
-              Sem votação
-            </span>
+          <StatusBadge status={it.status} />
+          {!it.comVotacao && <span className={CLASSE_ETIQUETA_CINZA}>Sem votação</span>}
+          {it.ciclo > 1 && <span className={CLASSE_ETIQUETA_CINZA}>Ciclo {it.ciclo}</span>}
+        </div>
+
+        <div className="mt-4 flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-[2rem] font-light leading-10 break-words text-cin-vermelho-texto md:text-[2.5rem] md:leading-[48px]">
+              {it.titulo}
+            </h1>
+            <p className="mt-3 text-sm text-cin-texto">
+              Proposta por <strong className="font-semibold text-cin-preto">{it.autor.nome}</strong>{' '}
+              ({PERFIL_LABELS[it.autor.perfil]})
+              <span aria-hidden="true"> · </span>
+              <span>{fmtDia(it.criadaEm)}</span>
+            </p>
+          </div>
+
+          {temAcoes && (
+            <div className="flex shrink-0 flex-col gap-3 md:items-end [&>*]:w-full md:[&>*]:w-auto">
+              {permissoes.podeEditar && (
+                <Link to={linkEditar(it.id)} className={BTN_SECUNDARIO}>
+                  Editar iniciativa
+                </Link>
+              )}
+              {permissoes.podeRessubmeter && (
+                <Link to={linkEditar(it.id)} className={BTN_SECUNDARIO}>
+                  Editar e ressubmeter
+                </Link>
+              )}
+              {it.status === 'APROVADA' && it.googleAgendaUrl && (
+                <a
+                  href={it.googleAgendaUrl}
+                  target="_blank"
+                  rel="noopener"
+                  className={BTN_SECUNDARIO}
+                >
+                  Adicionar ao Google Agenda
+                </a>
+              )}
+            </div>
           )}
-        </p>
+        </div>
       </header>
 
-      <div>
-        <Stepper status={it.status} comVotacao={it.comVotacao} />
-        <CalloutStatus iniciativa={it} />
-      </div>
-
-      {temAcoes && (
-        <div className="flex flex-wrap gap-3">
-          {permissoes.podeEditar && (
-            <Link to={linkEditar(it.id)} className={BTN_PRIMARIO}>
-              Editar iniciativa
-            </Link>
-          )}
-          {permissoes.podeRessubmeter && (
-            <Link to={linkEditar(it.id)} className={BTN_PRIMARIO}>
-              Editar e ressubmeter
-            </Link>
-          )}
-          {it.status === 'APROVADA' && it.googleAgendaUrl && (
-            <a
-              href={it.googleAgendaUrl}
-              target="_blank"
-              rel="noopener"
-              className={BTN_SECUNDARIO}
-            >
-              Adicionar ao Google Agenda
-            </a>
-          )}
-        </div>
-      )}
-
-      {mostrarDecisao && (
-        <PainelDecisao
-          titulo={it.titulo}
-          podeDecidir={permissoes.podeDecidir}
-          motivoNaoPodeDecidir={permissoes.motivoNaoPodeDecidir}
-          carregando={decisao.carregando}
-          erroJustificativa={decisao.erroJustificativa}
-          aoAprovar={decisao.aprovar}
-          aoReprovar={decisao.reprovar}
-        />
-      )}
-
-      <section aria-labelledby="titulo-dados" className={CLASSE_CARTAO}>
-        <h2 id="titulo-dados" className={`${CLASSE_TITULO_SECAO} mb-3`}>
-          Dados da iniciativa
-        </h2>
-        <DadosIniciativa iniciativa={it} />
-      </section>
-
-      {mostrarVotos && (
-        <PainelVotos
-          votos={votos}
-          emVotacao={it.status === 'EM_VOTACAO'}
-          podeVotar={permissoes.podeVotar}
-          carregando={votando}
-          aoVotar={votar}
-        />
-      )}
-
-      <PainelSugestoes
-        comentarios={comentarios}
-        cicloAtual={it.ciclo}
-        aberto={it.status === 'EM_ANDAMENTO'}
-        enviando={enviando}
-        aoEnviar={comentar}
+      <Stepper
+        status={it.status}
+        comVotacao={it.comVotacao}
+        datas={{
+          ciclo: it.ciclo,
+          criadaEm: it.criadaEm,
+          fimRefinamento: it.fimRefinamento,
+          fimVotacao: it.fimVotacao,
+          decididaEm: it.decisao?.decididaEm,
+        }}
       />
+      <CalloutStatus iniciativa={it} />
 
-      <section className={CLASSE_CARTAO}>
-        <HistoricoStatus transicoes={transicoes} />
-      </section>
+      {/*
+        A coluna lateral vem antes no DOM: a ordem de tabulação continua a de antes (decisão
+        do comitê antes dos votos) e, no celular, a decisão aparece no alto. No desktop o grid
+        a leva para a direita (4 colunas) e a principal ocupa 8.
+      */}
+      <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 lg:grid-cols-12">
+        <div className="space-y-8 lg:col-span-4 lg:col-start-9 lg:row-start-1">
+          {mostrarDecisao && (
+            <PainelDecisao
+              titulo={it.titulo}
+              podeDecidir={permissoes.podeDecidir}
+              motivoNaoPodeDecidir={permissoes.motivoNaoPodeDecidir}
+              carregando={decisao.carregando}
+              erroJustificativa={decisao.erroJustificativa}
+              aoAprovar={decisao.aprovar}
+              aoReprovar={decisao.reprovar}
+              votos={{ comVotacao: it.comVotacao, ...it.votos }}
+            />
+          )}
+          {mostrarDecisaoRegistrada && it.decisao && <DecisaoRegistrada decisao={it.decisao} />}
+
+          <section aria-labelledby="titulo-dados" className={`${CLASSE_CARTAO_SUAVE} md:p-8`}>
+            <Eyebrow como="h2" id="titulo-dados" className="mb-6">
+              Dados da iniciativa
+            </Eyebrow>
+            <DadosIniciativa iniciativa={it} semTextos />
+          </section>
+        </div>
+
+        <div className="min-w-0 space-y-12 lg:col-span-8 lg:col-start-1 lg:row-start-1">
+          {mostrarVotos && (
+            <PainelVotos
+              votos={votos}
+              emVotacao={it.status === 'EM_VOTACAO'}
+              podeVotar={permissoes.podeVotar}
+              carregando={votando}
+              aoVotar={votar}
+            />
+          )}
+
+          <section aria-labelledby="titulo-sobre">
+            <Eyebrow como="h2" id="titulo-sobre">
+              Sobre a iniciativa
+            </Eyebrow>
+            <p className="mt-4 text-xl leading-7 break-words whitespace-pre-line text-cin-preto">
+              {it.resumo}
+            </p>
+            {it.detalhe && (
+              <p className="mt-4 text-base leading-6 break-words whitespace-pre-line text-cin-texto">
+                {it.detalhe}
+              </p>
+            )}
+          </section>
+
+          <PainelSugestoes
+            comentarios={comentarios}
+            cicloAtual={it.ciclo}
+            aberto={it.status === 'EM_ANDAMENTO'}
+            enviando={enviando}
+            aoEnviar={comentar}
+          />
+
+          <HistoricoStatus transicoes={transicoes} />
+        </div>
+      </div>
     </div>
   );
 }

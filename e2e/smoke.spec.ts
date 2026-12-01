@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { garantirTipo } from './apoio';
+import { garantirTipo, paraBr } from './apoio';
 
 /**
  * Smoke test do fluxo completo, no navegador, contra Keycloak + API + front reais.
@@ -42,8 +42,8 @@ async function submeter(pagina: Page, titulo: string, comVotacao: boolean): Prom
   await pagina.locator('#f-participantes').fill('30');
   await pagina.locator('#f-resumo').fill('Iniciativa criada pelo smoke test no navegador.');
   await pagina.locator('#f-detalhe').fill('Descrição detalhada da iniciativa criada pelo smoke test.');
-  await pagina.getByLabel('Data de início').fill(hoje);
-  await pagina.getByLabel('Data de término').fill(hoje);
+  await pagina.getByLabel('Data de início').fill(paraBr(hoje));
+  await pagina.getByLabel('Data de término').fill(paraBr(hoje));
   await pagina.locator('#f-periodicidade').selectOption('EVENTO_UNICO');
   await pagina.locator('#f-espaco').fill('Auditório do CIn');
   await pagina.locator('#f-organizadores').fill('Ana Souza');

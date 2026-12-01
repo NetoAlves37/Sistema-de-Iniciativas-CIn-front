@@ -4,27 +4,13 @@ import { Loader2 } from 'lucide-react';
 import { ApiError } from '../../../services/api';
 import { BTN_PRIMARIO, BTN_SECUNDARIO, CLASSE_CAMPO, CLASSE_ERRO } from '../../compartilhado';
 import { corDoTexto } from '../cores';
-
-const FORMATO_COR = /^#[0-9A-Fa-f]{6}$/;
-const LIMITE_NOME = 60;
-
-export interface ValoresTipo {
-  nome: string;
-  cor: string;
-}
-
-type Erros = Partial<Record<keyof ValoresTipo, string>>;
-
-/** Mesmas regras e mensagens do backend, para avisar antes de enviar. */
-export function validarTipo({ nome, cor }: ValoresTipo): Erros {
-  const erros: Erros = {};
-  if (!nome.trim()) erros.nome = 'Informe o nome do tipo.';
-  else if (nome.trim().length > LIMITE_NOME)
-    erros.nome = `O nome deve ter no máximo ${LIMITE_NOME} caracteres.`;
-  if (!cor.trim()) erros.cor = 'Escolha a cor do tipo.';
-  else if (!FORMATO_COR.test(cor.trim())) erros.cor = 'Informe a cor no formato #RRGGBB.';
-  return erros;
-}
+import {
+  type ErrosTipo as Erros,
+  FORMATO_COR,
+  LIMITE_NOME,
+  type ValoresTipo,
+  validarTipo,
+} from '../tipo.validacao';
 
 interface FormularioTipoProps {
   valoresIniciais: ValoresTipo;

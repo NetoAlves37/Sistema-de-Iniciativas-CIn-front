@@ -63,9 +63,13 @@ describe('iniciativaSchema (RN-01)', () => {
     expect(erros({ [campo]: valor })).toEqual({ [campo]: mensagem });
   });
 
-  it('tipo e periodicidade fora da lista são rejeitados', () => {
-    expect(erros({ tipo: 'OUTRO' }).tipo).toBe('Selecione o tipo.');
+  it('periodicidade fora da lista é rejeitada', () => {
     expect(erros({ periodicidade: 'ANUAL' }).periodicidade).toBe('Selecione a periodicidade.');
+  });
+
+  it('tipo é um cadastro: qualquer código escolhido passa (o backend confere se está ativo)', () => {
+    expect(erros({ tipo: 'LIGA' })).toEqual({});
+    expect(erros({ tipo: '   ' }).tipo).toBe('Selecione o tipo.');
   });
 
   it.each([

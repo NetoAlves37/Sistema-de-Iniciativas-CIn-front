@@ -36,6 +36,9 @@ describe('<CartaoAprovada>', () => {
 
   it('usa a cor do tipo na capa', () => {
     const { container } = renderizar(resumo({ tipo: 'PESQUISA' }));
-    expect(container.querySelector('[aria-hidden="true"]')?.className).toContain('--tp-pes-bg');
+    // A cor vem do cadastro de tipos (Pesquisa = #A7C7F2 em TIPOS_DE_TESTE).
+    expect(container.querySelector('[aria-hidden="true"]')).toHaveStyle({
+      backgroundColor: '#A7C7F2',
+    });
   });
 });

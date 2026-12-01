@@ -14,6 +14,21 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    // Cobertura só com `npm run test:cov` (o `npm test` continua sem o custo da instrumentação).
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary', 'json-summary', 'html'],
+      reportsDirectory: './coverage',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: [
+        'src/**/*.{test,spec}.{ts,tsx}',
+        'src/**/*.d.ts',
+        'src/main.tsx',
+        'src/test/**',
+      ],
+      // Mede mesmo quando algum teste falha (o relatório mostra o que ficou sem cobertura).
+      reportOnFailure: true,
+    },
     // src/config/env.ts reads these at import time, so any test that touches
     // src/services/api.ts (most of them, transitively) needs them to exist.
     // Dummy values are fine: nothing in the suite makes a real network or

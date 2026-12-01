@@ -40,6 +40,41 @@ import { podeEditarNaLista, proximoPasso } from './proximoPasso';
 
 const COLUNAS = 6;
 
+/*
+ * Espaçamento das células. A TableCell e a TableHead da cinnamon declaram p-2.5, mas essas
+ * classes perdem para o reset do Tailwind (a mesma questão de camadas descrita no
+ * index.css), e o conteúdo encostava nas bordas. Sem mexer na cinnamon, o espaço fica no
+ * conteúdo de cada célula, que é nosso.
+ */
+function Celula({
+  children,
+  primeira,
+  ultima,
+}: {
+  children: React.ReactNode;
+  primeira?: boolean;
+  ultima?: boolean;
+}) {
+  return (
+    <div
+      className={`py-4 leading-normal text-cin-preto ${primeira ? 'pl-5 pr-3' : ultima ? 'pl-3 pr-5 text-right' : 'px-3'}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function Cabeca({ children, primeira }: { children: React.ReactNode; primeira?: boolean }) {
+  return (
+    <span
+      // O <th> da cinnamon ainda aplica ~10 px de recuo que o <td> perde: aqui sai 10 px a menos.
+      className={`block py-3 text-[13px] font-semibold text-cin-texto ${primeira ? 'pl-2.5 pr-3' : 'pl-0.5 pr-3'}`}
+    >
+      {children}
+    </span>
+  );
+}
+
 /** Minhas iniciativas (HU-15): chips por status e tabela, com filtro e paginação no servidor. */
 export default function MinhasPage() {
   const [filtro, setFiltro] = useState<StatusIniciativa | undefined>(undefined);
@@ -117,11 +152,21 @@ export default function MinhasPage() {
         <Table variant="card" exportEnabled={false}>
           <TableHeader>
             <TableRow>
-              <TableHead>Iniciativa</TableHead>
-              <TableHead>Tipo</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Próximo passo</TableHead>
-              <TableHead>Votos</TableHead>
+              <TableHead>
+                <Cabeca primeira>Iniciativa</Cabeca>
+              </TableHead>
+              <TableHead>
+                <Cabeca>Tipo</Cabeca>
+              </TableHead>
+              <TableHead>
+                <Cabeca>Status</Cabeca>
+              </TableHead>
+              <TableHead>
+                <Cabeca>Próximo passo</Cabeca>
+              </TableHead>
+              <TableHead>
+                <Cabeca>Votos</Cabeca>
+              </TableHead>
               <TableHead>
                 <span className="sr-only">Ações</span>
               </TableHead>
@@ -155,27 +200,38 @@ export default function MinhasPage() {
               items.map((iniciativa) => (
                 <TableRow key={iniciativa.id}>
                   <TableCell>
+                    <Celula primeira>
                     <Link
                       to={linkDetalhe(iniciativa.id)}
                       className={`font-semibold text-cin-vermelho-texto underline-offset-2 hover:underline ${CLASSE_FOCO}`}
                     >
                       {iniciativa.titulo}
                     </Link>
+                    </Celula>
                   </TableCell>
                   <TableCell>
-                    <TipoChip tipo={iniciativa.tipo} />
+                    <Celula>
+                      <TipoChip tipo={iniciativa.tipo} />
+                    </Celula>
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={iniciativa.status} />
-                  </TableCell>
-                  <TableCell>{proximoPasso(iniciativa)}</TableCell>
-                  <TableCell>
-                    <MiniVotos
-                      likes={iniciativa.votos.likes}
-                      dislikes={iniciativa.votos.dislikes}
-                    />
+                    <Celula>
+                      <StatusBadge status={iniciativa.status} />
+                    </Celula>
                   </TableCell>
                   <TableCell>
+                    <Celula>{proximoPasso(iniciativa)}</Celula>
+                  </TableCell>
+                  <TableCell>
+                    <Celula>
+                      <MiniVotos
+                        likes={iniciativa.votos.likes}
+                        dislikes={iniciativa.votos.dislikes}
+                      />
+                    </Celula>
+                  </TableCell>
+                  <TableCell>
+                    <Celula ultima>
                     {podeEditarNaLista(iniciativa.status) && (
                       <Link
                         to={linkEditar(iniciativa.id)}
@@ -185,6 +241,7 @@ export default function MinhasPage() {
                         Editar
                       </Link>
                     )}
+                    </Celula>
                   </TableCell>
                 </TableRow>
               ))

@@ -182,20 +182,22 @@ button[aria-label="Exportar"] {
   margin-inline: calc(var(--spacing) * 2);
 }
 /* ---------------------------------------------------------------------------
- * Cores do Sistema de Iniciativas (portadas do protótipo).
- * Status e tipos têm contraste mínimo de 4,5:1 entre fundo e texto.
+ * Cores de status. A etiqueta é translúcida: fundo com a cor a 12% e texto na cor cheia.
+ * Cada cor tem contraste mínimo de 4,5:1 sobre o próprio fundo, nos dois modos.
  * ------------------------------------------------------------------------- */
 :root {
-  --st-andamento-bg: #f4d03f;
-  --st-andamento-fg: #231f20;
-  --st-votacao-bg: #a60f28;
-  --st-votacao-fg: #ffffff;
-  --st-analise-bg: #f2a91b;
-  --st-analise-fg: #231f20;
-  --st-aprovada-bg: #147a37;
-  --st-aprovada-fg: #ffffff;
-  --st-reprovada-bg: #d91f2f;
-  --st-reprovada-fg: #ffffff;
+  --st-andamento: #8a5a00;
+  --st-votacao: #1f57b8;
+  --st-analise: #9c4600;
+  --st-aprovada: #116b30;
+  --st-reprovada: #b0001c;
+}
+.dark {
+  --st-andamento: #f2c14e;
+  --st-votacao: #8db4ff;
+  --st-analise: #ffb066;
+  --st-aprovada: #6fd08f;
+  --st-reprovada: #ff7d8c;
 }
 
 /* ---------------------------------------------------------------------------

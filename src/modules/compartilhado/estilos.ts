@@ -11,6 +11,14 @@ export const CLASSE_FOCO =
 /** Cartão branco, cantos de 8 px, sombra suave e sem borda. */
 export const CLASSE_CARTAO = 'rounded-lg bg-cin-superficie p-6 shadow-cin';
 
+/**
+ * Cartão com barra de ação no rodapé (`BarraAcao`): sem padding próprio, para a barra
+ * encostar nas bordas. O miolo usa `CLASSE_MIOLO_CARTAO`.
+ */
+export const CLASSE_CARTAO_COM_BARRA = `group flex flex-col overflow-hidden rounded-lg bg-cin-superficie text-left shadow-cin no-underline ${CLASSE_FOCO}`;
+
+export const CLASSE_MIOLO_CARTAO = 'flex flex-1 flex-col px-6 pb-6 pt-6 md:px-8';
+
 /** Cartão cinza-suave (dados da iniciativa, "Como funciona", "Novo tipo"). */
 export const CLASSE_CARTAO_SUAVE = 'rounded-lg bg-cin-cinza-suave p-6';
 

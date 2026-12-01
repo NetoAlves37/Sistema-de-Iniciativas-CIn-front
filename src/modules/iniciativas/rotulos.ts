@@ -33,13 +33,16 @@ export const ROTULO_PERIODICIDADE: Record<Periodicidade, string> = {
 };
 
 /**
- * Classes Tailwind por status (cores do protótipo, com contraste ≥ 4,5:1). As variáveis
- * `--st-*` estão em `src/index.css`.
+ * Classes Tailwind por status: texto na cor do status e fundo com a mesma cor a 12%
+ * (contraste ≥ 4,5:1). As variáveis `--st-*` estão em `src/index.css`, com o modo escuro.
  */
+// Classes escritas por extenso: o Tailwind só gera o que encontra literalmente no código.
 export const CLASSE_STATUS: Record<StatusIniciativa, string> = {
-  EM_ANDAMENTO: 'bg-[var(--st-andamento-bg)] text-[var(--st-andamento-fg)]',
-  EM_VOTACAO: 'bg-[var(--st-votacao-bg)] text-[var(--st-votacao-fg)]',
-  EM_ANALISE: 'bg-[var(--st-analise-bg)] text-[var(--st-analise-fg)]',
-  APROVADA: 'bg-[var(--st-aprovada-bg)] text-[var(--st-aprovada-fg)]',
-  REPROVADA: 'bg-[var(--st-reprovada-bg)] text-[var(--st-reprovada-fg)]',
+  EM_ANDAMENTO:
+    'text-[var(--st-andamento)] bg-[color-mix(in_srgb,var(--st-andamento)_12%,transparent)]',
+  EM_VOTACAO: 'text-[var(--st-votacao)] bg-[color-mix(in_srgb,var(--st-votacao)_12%,transparent)]',
+  EM_ANALISE: 'text-[var(--st-analise)] bg-[color-mix(in_srgb,var(--st-analise)_12%,transparent)]',
+  APROVADA: 'text-[var(--st-aprovada)] bg-[color-mix(in_srgb,var(--st-aprovada)_12%,transparent)]',
+  REPROVADA:
+    'text-[var(--st-reprovada)] bg-[color-mix(in_srgb,var(--st-reprovada)_12%,transparent)]',
 };

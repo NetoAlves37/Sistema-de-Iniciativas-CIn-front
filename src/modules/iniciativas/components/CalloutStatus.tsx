@@ -10,19 +10,14 @@ interface CalloutStatusProps {
 
 type Tom = 'info' | 'aviso' | 'ok' | 'neutro';
 
-const CLASSE_TOM: Record<Tom, string> = {
-  info: 'border-blue-700 bg-blue-50 text-blue-950 dark:bg-blue-950/40 dark:text-blue-100',
-  aviso: 'border-amber-700 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100',
-  ok: 'border-green-700 bg-green-50 text-green-950 dark:bg-green-950/40 dark:text-green-100',
-  neutro: 'border-gray-500 bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100',
-};
-
-/** Caixa de destaque reutilizada pelo callout de status e pela justificativa do comitê. */
-export function Destaque({ tom = 'neutro', children }: { tom?: Tom; children: ReactNode }) {
+/**
+ * Aviso no estilo do portal: fundo cinza, fio vermelho de 4 px à esquerda e a primeira linha
+ * em destaque. Reutilizado pelo callout de status e pela justificativa do comitê. O `tom`
+ * continua no contrato, mas todos os avisos têm o mesmo visual.
+ */
+export function Destaque({ children }: { tom?: Tom; children: ReactNode }) {
   return (
-    <div
-      className={`my-4 space-y-1 rounded-lg border-l-4 px-4 py-3 text-sm ${CLASSE_TOM[tom]}`}
-    >
+    <div className="my-6 space-y-2 border-l-4 border-cin-vermelho bg-cin-cinza px-6 py-4 text-[15px] leading-6 text-cin-texto [&>p:first-child]:font-semibold [&>p:first-child]:text-cin-preto [&_strong]:font-semibold [&_strong]:text-cin-preto">
       {children}
     </div>
   );

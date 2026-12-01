@@ -15,6 +15,7 @@ export type {
   Autor,
   DadosIniciativaInput,
   DatasIniciativaInput,
+  Decisao,
   DetalheIniciativa,
   OrdenacaoIniciativas,
   Periodicidade,

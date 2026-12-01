@@ -1,7 +1,9 @@
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
-import { CLASSE_CARTAO, CLASSE_TITULO_SECAO } from '../../compartilhado';
+import { CLASSE_CARTAO, CLASSE_FOCO, Eyebrow } from '../../compartilhado';
 import type { ValorVoto } from '../../iniciativas/iniciativas.types';
 import type { EstadoVotos } from '../useVoto';
+import { percentualPositivos } from '../positivos';
+import { BarraPositivos } from './BarraPositivos';
 
 interface PainelVotosProps {
   votos: EstadoVotos;
@@ -16,11 +18,18 @@ interface PainelVotosProps {
 /** "Interesse da comunidade": like e dislike (com retirada), barra de positivos e relevância. */
 export function PainelVotos({ votos, emVotacao, podeVotar, carregando = false, aoVotar }: PainelVotosProps) {
   const total = votos.likes + votos.dislikes;
-  const percentual = total ? Math.round((votos.likes / total) * 100) : 0;
-  const desabilitado = !emVotacao || !podeVotar || carregando;
+  const percentual = percentualPositivos(votos.likes, votos.dislikes);
+  // Fechado (encerrada ou sem permissão): fundo cinza. Só "carregando" usa a opacidade.
+  const fechado = !emVotacao || !podeVotar;
+  const desabilitado = fechado || carregando;
 
   const botao = (valor: ValorVoto, rotulo: string, quantidade: number, Icone: typeof ThumbsUp) => {
     const marcado = votos.meuVoto === valor;
+    const visual = fechado
+      ? 'border-cin-cinza bg-cin-cinza text-cin-texto'
+      : marcado
+        ? 'border-cin-vermelho bg-cin-vermelho text-white hover:bg-cin-vermelho-escuro'
+        : 'border-cin-borda-campo bg-cin-superficie text-cin-preto hover:border-cin-vermelho-texto';
     return (
       <button
         type="button"
@@ -28,42 +37,32 @@ export function PainelVotos({ votos, emVotacao, podeVotar, carregando = false, a
         aria-label={`${rotulo}, ${quantidade} votos`}
         disabled={desabilitado}
         onClick={() => aoVotar(valor)}
-        className={`inline-flex min-w-20 cursor-pointer items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60 ${
-          marcado
-            ? 'border-red-700 bg-red-700 text-white'
-            : 'border-gray-400 bg-white text-gray-900 hover:bg-gray-50 dark:bg-transparent dark:text-gray-100 dark:hover:bg-gray-800'
-        }`}
+        className={`inline-flex h-12 min-w-28 cursor-pointer items-center justify-center gap-2.5 rounded-full border-[1.5px] px-6 text-base font-semibold transition-colors ${CLASSE_FOCO} disabled:cursor-not-allowed ${carregando && !fechado ? 'disabled:opacity-60' : ''} ${visual}`}
       >
-        <Icone className="h-4 w-4" aria-hidden="true" />
+        <Icone className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         <span>{quantidade}</span>
       </button>
     );
   };
 
   return (
-    <section aria-labelledby="titulo-votos" className={CLASSE_CARTAO}>
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="titulo-votos" className={CLASSE_TITULO_SECAO}>
+    <section aria-labelledby="titulo-votos" className={`${CLASSE_CARTAO} md:px-8`}>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <Eyebrow como="h2" id="titulo-votos">
           Interesse da comunidade
-        </h2>
-        <span className="text-sm text-gray-600 dark:text-gray-400">
+        </Eyebrow>
+        <span className="text-sm text-cin-texto">
           {emVotacao ? 'Clique de novo no mesmo botão para retirar seu voto' : 'Votação encerrada'}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-4">
-        {botao(1, 'Like', votos.likes, ThumbsUp)}
-        {botao(-1, 'Dislike', votos.dislikes, ThumbsDown)}
-        <div className="min-w-48 flex-1">
-          <div
-            aria-hidden="true"
-            className="h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
-          >
-            <span
-              className="block h-full bg-green-700"
-              style={{ width: `${percentual}%` }}
-            />
-          </div>
-          <p aria-live="polite" className="mt-1 text-sm text-gray-700 dark:text-gray-300">
+      <div className="flex flex-col gap-6 md:flex-row md:items-center">
+        <div className="flex gap-4">
+          {botao(1, 'Like', votos.likes, ThumbsUp)}
+          {botao(-1, 'Dislike', votos.dislikes, ThumbsDown)}
+        </div>
+        <div className="min-w-0 flex-1">
+          <BarraPositivos percentual={percentual} />
+          <p aria-live="polite" className="mt-3 text-sm text-cin-texto">
             {total} voto(s), {percentual}% positivos. Índice de relevância:{' '}
             {Math.round(votos.relevancia * 100)}
           </p>

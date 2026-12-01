@@ -324,6 +324,7 @@ button[aria-label="Exportar"] {
   --color-cin-fio: var(--cin-fio);
   --color-cin-borda-campo: var(--cin-borda-campo);
   --color-cin-superficie: var(--cin-superficie);
+  --color-cin-fundo: var(--cin-fundo);
   --shadow-cin: var(--cin-sombra);
   --font-cin: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }

@@ -11,12 +11,12 @@ interface NadaPorAquiProps {
 /** Cartão de "Nada por aqui": iniciativa inexistente, sem permissão ou falha ao carregar. */
 export function NadaPorAqui({ mensagem, aoTentarDeNovo }: NadaPorAquiProps) {
   return (
-    <div className={`${CLASSE_CARTAO} mx-auto max-w-xl text-center`}>
-      <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Nada por aqui</h1>
-      <p role="alert" className="mt-2 text-sm text-gray-700 dark:text-gray-300">
+    <div className={`${CLASSE_CARTAO} mx-auto max-w-xl text-center md:p-10`}>
+      <h1 className="text-[2rem] font-light leading-10 text-cin-vermelho-texto">Nada por aqui</h1>
+      <p role="alert" className="mt-3 text-base text-cin-texto">
         {mensagem}
       </p>
-      <div className="mt-4 flex justify-center gap-3">
+      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         {aoTentarDeNovo && (
           <button type="button" onClick={aoTentarDeNovo} className={BTN_SECUNDARIO}>
             Tentar de novo

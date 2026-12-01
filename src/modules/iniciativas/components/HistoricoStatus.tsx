@@ -1,5 +1,6 @@
+import { Plus } from 'lucide-react';
 import type { Transicao } from '../iniciativas.types';
-import { fmtInstante } from '../../compartilhado';
+import { CLASSE_FOCO, fmtInstante } from '../../compartilhado';
 import { ROTULO_STATUS } from '../rotulos';
 
 /** Linha do tempo de status, recolhida por padrão. Mais recente primeiro. */
@@ -9,27 +10,31 @@ export function HistoricoStatus({ transicoes }: { transicoes: Transicao[] }) {
   );
 
   return (
-    <details className="group">
-      <summary className="cursor-pointer text-lg font-semibold text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:text-gray-100">
-        Histórico de status ({ordenadas.length})
+    <details className="group border-y border-cin-fio">
+      <summary
+        className={`flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold text-cin-preto [&::-webkit-details-marker]:hidden ${CLASSE_FOCO}`}
+      >
+        <span>Histórico de status ({ordenadas.length})</span>
+        <Plus
+          className="h-4 w-4 shrink-0 text-cin-texto transition-transform group-open:rotate-45"
+          aria-hidden="true"
+        />
       </summary>
-      <ol className="mt-4 space-y-3">
+      <ol className="space-y-4 pb-6">
         {ordenadas.map((t) => (
           <li
             key={t.id}
-            className="grid grid-cols-[auto_1fr] gap-x-4 text-sm text-gray-800 dark:text-gray-200"
+            className="grid grid-cols-1 gap-x-6 gap-y-1 text-[15px] leading-6 text-cin-texto md:grid-cols-[160px_1fr]"
           >
-            <time dateTime={t.ocorreuEm} className="text-gray-600 dark:text-gray-400">
+            <time dateTime={t.ocorreuEm} className="text-sm text-cin-meta">
               {fmtInstante(t.ocorreuEm)}
             </time>
             <span>
               {t.de && t.de !== t.para ? `${ROTULO_STATUS[t.de]} para ` : ''}
-              <strong>{ROTULO_STATUS[t.para]}</strong>. {t.nota}{' '}
-              <span className="text-gray-600 dark:text-gray-400">({t.por})</span>
+              <strong className="font-semibold text-cin-preto">{ROTULO_STATUS[t.para]}</strong>.{' '}
+              {t.nota} <span className="text-cin-meta">({t.por})</span>
               {t.justificativa && (
-                <span className="mt-1 block text-gray-700 dark:text-gray-300">
-                  Justificativa: {t.justificativa}
-                </span>
+                <span className="mt-1 block">Justificativa: {t.justificativa}</span>
               )}
             </span>
           </li>

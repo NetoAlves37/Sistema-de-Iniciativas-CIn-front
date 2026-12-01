@@ -30,13 +30,14 @@ export default function SubmeterPage() {
   };
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
-      <IniciativaForm
-        titulo="Submeter iniciativa"
-        introducao={introducao}
-        rotuloEnvio="Submeter iniciativa"
-        aoEnviar={aoEnviar}
-      />
-    </div>
+    <IniciativaForm
+      eyebrow="Nova iniciativa"
+      titulo="Submeter iniciativa"
+      destaqueTitulo="iniciativa"
+      prazos={me?.prazos}
+      introducao={introducao}
+      rotuloEnvio="Submeter iniciativa"
+      aoEnviar={aoEnviar}
+    />
   );
 }

@@ -13,7 +13,7 @@ import {
   useRessubmeterIniciativa,
   valoresDeIniciativa,
 } from '../../modules/iniciativas';
-import { restanteAte } from '../../modules/compartilhado';
+import { CLASSE_CONTEINER, restanteAte } from '../../modules/compartilhado';
 import { ApiError } from '../../services/api';
 import { linkDetalhe } from '../../utils/enums';
 
@@ -26,9 +26,9 @@ export default function EditarPage() {
 
   if (!iniciativa) {
     return (
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
+      <div className={`${CLASSE_CONTEINER} py-12 md:py-16`}>
         {isLoading && !error ? (
-          <p role="status" className="text-sm text-gray-700 dark:text-gray-300">
+          <p role="status" className="text-base text-cin-texto">
             Carregando…
           </p>
         ) : (
@@ -45,7 +45,7 @@ export default function EditarPage() {
   if (!podeEditar && !podeRessubmeter) {
     const naoEhAutor = me !== undefined && me.id !== iniciativa.autor.id;
     return (
-      <div className="px-4 py-8 sm:px-6 lg:px-8">
+      <div className={`${CLASSE_CONTEINER} py-12 md:py-16`}>
         <NadaPorAqui
           mensagem={
             naoEhAutor
@@ -75,6 +75,7 @@ interface FormularioEdicaoProps {
 
 function FormularioEdicao({ iniciativa, ressubmeter, reload }: FormularioEdicaoProps) {
   const navigate = useNavigate();
+  const { me } = useMe();
   const atualizar = useAtualizarIniciativa(iniciativa.id);
   const reenviar = useRessubmeterIniciativa(iniciativa.id);
 
@@ -98,9 +99,11 @@ function FormularioEdicao({ iniciativa, ressubmeter, reload }: FormularioEdicaoP
   const restante = restanteAte(iniciativa.fimRefinamento);
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
-      <IniciativaForm
+    <IniciativaForm
+        eyebrow={ressubmeter ? 'Ressubmissão' : 'Edição'}
         titulo={ressubmeter ? 'Editar e ressubmeter' : 'Editar iniciativa'}
+        destaqueTitulo={ressubmeter ? 'ressubmeter' : 'iniciativa'}
+        prazos={me?.prazos}
         introducao={
           ressubmeter
             ? 'Todos os campos já vêm preenchidos. Ao ressubmeter, a iniciativa volta para sugestões e votação, com a contagem de votos zerada.'
@@ -122,6 +125,5 @@ function FormularioEdicao({ iniciativa, ressubmeter, reload }: FormularioEdicaoP
         aoEnviar={aoEnviar}
         aoFalhar={aoFalhar}
       />
-    </div>
   );
 }

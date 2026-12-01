@@ -3,10 +3,13 @@ import { RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CartaoAprovada, useAprovadas } from '../../modules/divulgacao';
 import { type TipoIniciativa, useTipos } from '../../modules/iniciativas';
+import {
+  BTN_SECUNDARIO,
+  CLASSE_CAMPO,
+  CLASSE_CONTEINER,
+  CabecalhoPagina,
+} from '../../modules/compartilhado';
 import { Links } from '../../utils/enums';
-
-const CLASSE_CAMPO =
-  'rounded-lg border border-gray-400 bg-white px-3 py-2 text-sm text-gray-900 focus:border-red-700 focus:ring-1 focus:ring-red-700 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100';
 
 /** Iniciativas aprovadas (HU-18): busca e tipo no servidor, cartões e "Ver mais". */
 export default function AprovadasPage() {
@@ -19,38 +22,33 @@ export default function AprovadasPage() {
   });
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col justify-between gap-4 border-b border-gray-200 pb-6 sm:flex-row sm:items-center dark:border-gray-800">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100">
-            Iniciativas aprovadas
-          </h1>
-          <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-            Todas as iniciativas aprovadas pelo comitê, visíveis a qualquer usuário do sistema.
-          </p>
-        </div>
-        <Link
-          to={Links.CALENDARIO}
-          className="inline-flex shrink-0 items-center justify-center rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-800"
-        >
-          Ver no calendário
-        </Link>
-      </div>
+    <div className={`${CLASSE_CONTEINER} pb-16 pt-12 md:pb-24 md:pt-16`}>
+      <CabecalhoPagina
+        eyebrow="Agenda do CIn"
+        titulo="Iniciativas aprovadas"
+        destaque="aprovadas"
+        abertura="Todas as iniciativas aprovadas pelo comitê, visíveis a qualquer usuário do sistema."
+        acao={
+          <Link to={Links.CALENDARIO} className={BTN_SECUNDARIO}>
+            Ver no calendário
+          </Link>
+        }
+      />
 
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+      <div className="mb-8 mt-12 flex flex-col gap-4 border-b border-cin-fio pb-8 md:flex-row">
         <input
           type="search"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar por título, organizador ou espaço"
           aria-label="Buscar"
-          className={`${CLASSE_CAMPO} w-full sm:max-w-md`}
+          className={`${CLASSE_CAMPO} md:max-w-md`}
         />
         <select
           value={tipo}
           onChange={(e) => setTipo(e.target.value as TipoIniciativa | '')}
           aria-label="Filtrar por tipo"
-          className={CLASSE_CAMPO}
+          className={`${CLASSE_CAMPO} md:w-64`}
         >
           <option value="">Todos os tipos</option>
           {tipos.map((t) => (
@@ -62,16 +60,12 @@ export default function AprovadasPage() {
       </div>
 
       <div aria-live="polite" aria-busy={isLoading}>
-        {isLoading && <p className="py-4 text-gray-600 dark:text-gray-400">Carregando…</p>}
+        {isLoading && <p className="py-4 text-cin-texto">Carregando…</p>}
 
         {!isLoading && error && items.length === 0 && (
-          <div role="alert" className="flex flex-col items-start gap-3 py-2">
-            <p className="text-red-700 dark:text-red-400">{error.message}</p>
-            <button
-              type="button"
-              onClick={reload}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-red-500 focus:outline-none dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
-            >
+          <div role="alert" className="flex flex-col items-start gap-4 py-2">
+            <p className="font-semibold text-cin-vermelho-texto">{error.message}</p>
+            <button type="button" onClick={reload} className={BTN_SECUNDARIO}>
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               Tentar de novo
             </button>
@@ -79,13 +73,11 @@ export default function AprovadasPage() {
         )}
 
         {!isLoading && !error && items.length === 0 && (
-          <p className="py-4 text-gray-600 dark:text-gray-400">
-            Nenhuma iniciativa aprovada corresponde à busca.
-          </p>
+          <p className="py-4 text-cin-texto">Nenhuma iniciativa aprovada corresponde à busca.</p>
         )}
 
         {items.length > 0 && (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-4">
+          <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {items.map((iniciativa) => (
               <li key={iniciativa.id} className="flex">
                 <CartaoAprovada iniciativa={iniciativa} />
@@ -95,19 +87,19 @@ export default function AprovadasPage() {
         )}
 
         {error && items.length > 0 && (
-          <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-400">
+          <p role="alert" className="mt-4 text-sm font-semibold text-cin-vermelho-texto">
             {error.message}
           </p>
         )}
       </div>
 
       {temMais && (
-        <div className="mt-6 flex justify-center">
+        <div className="mt-8 flex justify-center">
           <button
             type="button"
             onClick={verMais}
             disabled={isLoadingMore}
-            className="cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:ring-2 focus:ring-red-500 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+            className={`${BTN_SECUNDARIO} w-full md:w-auto`}
           >
             {isLoadingMore ? 'Carregando…' : 'Ver mais'}
           </button>

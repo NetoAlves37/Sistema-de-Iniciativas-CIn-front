@@ -2,7 +2,13 @@ import { useId, useState } from 'react';
 import { toast } from '@cincoders/cinnamon';
 import { Loader2 } from 'lucide-react';
 import { ApiError } from '../../../services/api';
-import { BTN_PRIMARIO, BTN_SECUNDARIO, CLASSE_CAMPO, CLASSE_ERRO } from '../../compartilhado';
+import {
+  BTN_PRIMARIO,
+  BTN_SECUNDARIO,
+  CLASSE_CAMPO,
+  CLASSE_ERRO,
+  CLASSE_ROTULO,
+} from '../../compartilhado';
 import { corDoTexto } from '../cores';
 import {
   type ErrosTipo as Erros,
@@ -70,15 +76,13 @@ export function FormularioTipo({
 
   const describedBy = (campo: keyof ValoresTipo) =>
     erros[campo] ? `${id}-${campo}-erro` : undefined;
-  const rotulo = compacto
-    ? 'sr-only'
-    : 'mb-1 block text-sm font-semibold text-gray-900 dark:text-gray-100';
+  const rotulo = compacto ? 'sr-only' : CLASSE_ROTULO;
 
   return (
     <form
       noValidate
       onSubmit={enviar}
-      className={compacto ? 'flex flex-wrap items-start gap-3' : 'grid gap-4 sm:grid-cols-[1fr_auto]'}
+      className={compacto ? 'flex flex-wrap items-start gap-3' : 'grid gap-6'}
     >
       <div className={compacto ? 'min-w-48 flex-1' : ''}>
         <label htmlFor={`${id}-nome`} className={rotulo}>
@@ -109,7 +113,7 @@ export function FormularioTipo({
             aria-label="Escolher a cor"
             value={corValida ? valores.cor : '#000000'}
             onChange={(e) => mudar('cor', e.target.value.toUpperCase())}
-            className="h-10 w-12 cursor-pointer rounded border border-gray-300 bg-white p-1 dark:border-gray-700 dark:bg-gray-800"
+            className="h-12 w-12 shrink-0 cursor-pointer rounded-lg border border-cin-borda-campo bg-cin-superficie p-1.5"
           />
           <input
             id={`${id}-cor-texto`}
@@ -120,11 +124,11 @@ export function FormularioTipo({
             placeholder="#RRGGBB"
             aria-invalid={erros.cor ? true : undefined}
             aria-describedby={describedBy('cor')}
-            className={`${CLASSE_CAMPO} w-28 font-mono`}
+            className={`${CLASSE_CAMPO} w-32 font-mono`}
           />
           <span
             aria-hidden="true"
-            className="inline-block rounded-[3px] px-2 py-px text-[0.78rem] font-semibold whitespace-nowrap"
+            className="inline-block whitespace-nowrap rounded-[2px] px-2 py-1 text-[11px] font-semibold uppercase leading-none tracking-[1px]"
             style={
               corValida
                 ? { backgroundColor: valores.cor, color: corDoTexto(valores.cor) }
@@ -141,8 +145,8 @@ export function FormularioTipo({
         )}
       </fieldset>
 
-      <div className={compacto ? 'flex gap-2' : 'flex gap-2 sm:col-span-2'}>
-        <button type="submit" disabled={enviando} className={BTN_PRIMARIO}>
+      <div className={compacto ? 'flex gap-2' : 'flex flex-col gap-3'}>
+        <button type="submit" disabled={enviando} className={compacto ? BTN_PRIMARIO : `${BTN_PRIMARIO} w-full`}>
           {enviando && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           {rotuloEnvio}
         </button>

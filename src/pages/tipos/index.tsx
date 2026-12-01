@@ -1,8 +1,14 @@
 import { useState } from 'react';
 import { toast } from '@cincoders/cinnamon';
-import { Pencil, Power, RefreshCw, Trash2 } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { CLASSE_CARTAO, CLASSE_TITULO_SECAO } from '../../modules/compartilhado';
+import {
+  BTN_SECUNDARIO,
+  CLASSE_CONTEINER,
+  CLASSE_LINK_ACAO,
+  CabecalhoPagina,
+  Eyebrow,
+} from '../../modules/compartilhado';
 import {
   FormularioTipo,
   type TipoCadastro,
@@ -12,9 +18,6 @@ import {
 } from '../../modules/iniciativas';
 
 const COR_INICIAL = '#3B82F6';
-
-const BTN_ACAO =
-  'inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-gray-300 px-2.5 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-800';
 
 /**
  * Tipos de iniciativa (comitê e ADMIN): cadastrar, renomear, trocar a cor, ativar e desativar
@@ -64,149 +67,153 @@ export default function TiposPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8 border-b border-gray-200 pb-6 dark:border-gray-800">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-gray-100">
-          Tipos de iniciativa
-        </h1>
-        <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
-          Os tipos ativos aparecem para escolha ao submeter uma iniciativa. Um tipo com iniciativas
-          associadas não pode ser excluído, mas pode ser desativado.
-        </p>
-      </div>
+    <div className={`${CLASSE_CONTEINER} pb-16 pt-12 md:pb-24 md:pt-16`}>
+      <CabecalhoPagina
+        eyebrow="Administração"
+        titulo="Tipos de iniciativa"
+        destaque="iniciativa"
+        abertura="Os tipos ativos aparecem para escolha ao submeter uma iniciativa. Um tipo com iniciativas associadas não pode ser excluído, mas pode ser desativado."
+      />
 
-      <section aria-labelledby="titulo-novo" className={`${CLASSE_CARTAO} mb-8`}>
-        <h2 id="titulo-novo" className={`${CLASSE_TITULO_SECAO} mb-4`}>
-          Novo tipo
-        </h2>
-        <FormularioTipo
-          key={chaveNovo}
-          valoresIniciais={{ nome: '', cor: COR_INICIAL }}
-          rotuloEnvio="Cadastrar"
-          aoEnviar={cadastrar}
-        />
-      </section>
+      <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section
+          aria-labelledby="titulo-novo"
+          className="self-start rounded-lg bg-cin-cinza-suave p-6 md:p-8 lg:col-span-4"
+        >
+          <Eyebrow como="h2" id="titulo-novo" className="mb-6">
+            Novo tipo
+          </Eyebrow>
+          <FormularioTipo
+            key={chaveNovo}
+            valoresIniciais={{ nome: '', cor: COR_INICIAL }}
+            rotuloEnvio="Cadastrar"
+            aoEnviar={cadastrar}
+          />
+        </section>
 
-      <section aria-labelledby="titulo-lista">
-        <h2 id="titulo-lista" className={`${CLASSE_TITULO_SECAO} mb-3`}>
-          Tipos cadastrados
-        </h2>
+        <section aria-labelledby="titulo-lista" className="min-w-0 lg:col-span-8">
+          <Eyebrow como="h2" id="titulo-lista" className="mb-6">
+            Tipos cadastrados
+          </Eyebrow>
 
-        <div aria-live="polite">
-          {carregando && <p className="py-4 text-gray-600 dark:text-gray-400">Carregando…</p>}
-          {!carregando && erro && (
-            <div role="alert" className="flex flex-wrap items-center gap-3 py-2">
-              <p className="text-red-700 dark:text-red-400">{erro.message}</p>
-              <button type="button" onClick={() => void recarregar()} className={BTN_ACAO}>
-                <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                Tentar de novo
-              </button>
+          <div aria-live="polite">
+            {carregando && <p className="py-4 text-cin-texto">Carregando…</p>}
+            {!carregando && erro && (
+              <div role="alert" className="flex flex-wrap items-center gap-4 py-2">
+                <p className="font-semibold text-cin-vermelho-texto">{erro.message}</p>
+                <button type="button" onClick={() => void recarregar()} className={BTN_SECUNDARIO}>
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Tentar de novo
+                </button>
+              </div>
+            )}
+            {!carregando && !erro && todos.length === 0 && (
+              <p className="py-4 text-cin-texto">
+                Nenhum tipo cadastrado ainda. Enquanto não houver um tipo ativo, ninguém consegue
+                submeter iniciativas.
+              </p>
+            )}
+          </div>
+
+          {todos.length > 0 && (
+            <div className="overflow-x-auto rounded-lg bg-cin-superficie shadow-cin">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-cin-fio bg-cin-cinza-suave text-cin-texto">
+                  <tr>
+                    <th scope="col" className="px-4 py-4 font-semibold">
+                      Tipo
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-semibold">
+                      Código
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-semibold">
+                      Iniciativas
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-semibold">
+                      Situação
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-semibold">
+                      <span className="sr-only">Ações</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-cin-fio text-cin-preto">
+                  {todos.map((tipo) =>
+                    editando === tipo.id ? (
+                      <tr key={tipo.id}>
+                        <td colSpan={5} className="px-4 py-4">
+                          <FormularioTipo
+                            compacto
+                            valoresIniciais={{ nome: tipo.nome, cor: tipo.cor }}
+                            rotuloEnvio="Salvar"
+                            aoEnviar={(valores) => salvarEdicao(tipo, valores)}
+                            aoCancelar={() => setEditando(null)}
+                          />
+                        </td>
+                      </tr>
+                    ) : (
+                      <tr key={tipo.id} className={tipo.ativo ? '' : 'text-cin-meta'}>
+                        <th scope="row" className="px-4 py-5 font-normal">
+                          <TipoChip tipo={tipo.code} />
+                        </th>
+                        <td className="px-4 py-5 font-mono text-xs">{tipo.code}</td>
+                        <td className="px-4 py-5">{tipo.iniciativas}</td>
+                        <td className="px-4 py-5">{tipo.ativo ? 'Ativo' : 'Desativado'}</td>
+                        <td className="px-4 py-5">
+                          <div className="flex flex-nowrap items-center justify-end gap-3 whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => setEditando(tipo.id)}
+                              aria-label={`Editar ${tipo.nome}`}
+                              className={CLASSE_LINK_ACAO}
+                            >
+                              Editar
+                            </button>
+                            <span aria-hidden="true" className="text-cin-borda-campo">
+                              ·
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => void alternarAtivo(tipo)}
+                              aria-label={`${tipo.ativo ? 'Desativar' : 'Ativar'} ${tipo.nome}`}
+                              className={CLASSE_LINK_ACAO}
+                            >
+                              {tipo.ativo ? 'Desativar' : 'Ativar'}
+                            </button>
+                            <span aria-hidden="true" className="text-cin-borda-campo">
+                              ·
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setExcluindo(tipo)}
+                              disabled={tipo.iniciativas > 0}
+                              aria-label={`Excluir ${tipo.nome}`}
+                              title={
+                                tipo.iniciativas > 0
+                                  ? 'Há iniciativas associadas: não pode ser excluído (só desativado).'
+                                  : undefined
+                              }
+                              aria-describedby={tipo.iniciativas > 0 ? `em-uso-${tipo.id}` : undefined}
+                              className={`${CLASSE_LINK_ACAO} disabled:text-cin-meta disabled:no-underline disabled:opacity-100`}
+                            >
+                              Excluir
+                            </button>
+                            {tipo.iniciativas > 0 && (
+                              <span id={`em-uso-${tipo.id}`} className="sr-only">
+                                Não pode ser excluído porque há iniciativas associadas.
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ),
+                  )}
+                </tbody>
+              </table>
             </div>
           )}
-          {!carregando && !erro && todos.length === 0 && (
-            <p className="py-4 text-gray-600 dark:text-gray-400">
-              Nenhum tipo cadastrado ainda. Enquanto não houver um tipo ativo, ninguém consegue
-              submeter iniciativas.
-            </p>
-          )}
-        </div>
-
-        {todos.length > 0 && (
-          <div className="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50 text-gray-700 dark:bg-gray-900 dark:text-gray-300">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Tipo
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Código
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Iniciativas
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    Situação
-                  </th>
-                  <th scope="col" className="px-4 py-3 font-semibold">
-                    <span className="sr-only">Ações</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-800 dark:bg-gray-950">
-                {todos.map((tipo) =>
-                  editando === tipo.id ? (
-                    <tr key={tipo.id}>
-                      <td colSpan={5} className="px-4 py-3">
-                        <FormularioTipo
-                          compacto
-                          valoresIniciais={{ nome: tipo.nome, cor: tipo.cor }}
-                          rotuloEnvio="Salvar"
-                          aoEnviar={(valores) => salvarEdicao(tipo, valores)}
-                          aoCancelar={() => setEditando(null)}
-                        />
-                      </td>
-                    </tr>
-                  ) : (
-                    <tr key={tipo.id} className={tipo.ativo ? '' : 'text-gray-500'}>
-                      <th scope="row" className="px-4 py-3 font-normal">
-                        <TipoChip tipo={tipo.code} />
-                      </th>
-                      <td className="px-4 py-3 font-mono text-xs">{tipo.code}</td>
-                      <td className="px-4 py-3">{tipo.iniciativas}</td>
-                      <td className="px-4 py-3">{tipo.ativo ? 'Ativo' : 'Desativado'}</td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setEditando(tipo.id)}
-                            aria-label={`Editar ${tipo.nome}`}
-                            className={BTN_ACAO}
-                          >
-                            <Pencil className="h-4 w-4" aria-hidden="true" />
-                            Editar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void alternarAtivo(tipo)}
-                            aria-label={`${tipo.ativo ? 'Desativar' : 'Ativar'} ${tipo.nome}`}
-                            className={BTN_ACAO}
-                          >
-                            <Power className="h-4 w-4" aria-hidden="true" />
-                            {tipo.ativo ? 'Desativar' : 'Ativar'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setExcluindo(tipo)}
-                            disabled={tipo.iniciativas > 0}
-                            aria-label={`Excluir ${tipo.nome}`}
-                            title={
-                              tipo.iniciativas > 0
-                                ? 'Há iniciativas associadas: não pode ser excluído (só desativado).'
-                                : undefined
-                            }
-                            aria-describedby={tipo.iniciativas > 0 ? `em-uso-${tipo.id}` : undefined}
-                            className={BTN_ACAO}
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            Excluir
-                          </button>
-                          {tipo.iniciativas > 0 && (
-                            <span id={`em-uso-${tipo.id}`} className="sr-only">
-                              Não pode ser excluído porque há iniciativas associadas.
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ),
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
+        </section>
+      </div>
       <ConfirmDialog
         open={excluindo !== null}
         onOpenChange={(aberto) => {

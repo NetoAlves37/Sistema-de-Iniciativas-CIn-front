@@ -10,9 +10,9 @@ interface EmptyStateProps {
 export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
   return (
     <div className="py-4">
-      <Icon className="mx-auto h-12 w-12 text-gray-400 mb-3" />
-      <h3 className="text-base font-semibold text-gray-900 dark:text-gray-100">{title}</h3>
-      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{description}</p>
+      <Icon className="mx-auto mb-4 h-12 w-12 text-cin-vermelho-texto" strokeWidth={1.25} />
+      <h3 className="text-xl font-semibold leading-7 text-cin-preto">{title}</h3>
+      <p className="mt-2 text-base text-cin-texto">{description}</p>
       {action}
     </div>
   );

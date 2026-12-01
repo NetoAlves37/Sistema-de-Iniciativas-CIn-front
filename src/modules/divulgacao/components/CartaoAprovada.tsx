@@ -4,7 +4,6 @@ import {
   type ResumoIniciativa,
   ROTULO_PERIODICIDADE,
   TipoChip,
-  useTipos,
 } from '../../iniciativas';
 import {
   BarraAcao,
@@ -17,13 +16,11 @@ import {
 const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
 
 /**
- * Cartão de iniciativa aprovada: bloco com a data de início, capa com a inicial na cor do
- * tipo, etiqueta, título, período, espaço e a barra para o detalhe. O cartão inteiro é o link.
+ * Cartão de iniciativa aprovada (prancha 08): bloco com a data de início, etiqueta do tipo,
+ * título, período, espaço, data da aprovação e a barra para o detalhe. O cartão inteiro é o link.
  */
 export function CartaoAprovada({ iniciativa }: { iniciativa: ResumoIniciativa }) {
-  const inicial = iniciativa.titulo.trim().charAt(0).toUpperCase();
   const periodicidade = ROTULO_PERIODICIDADE[iniciativa.periodicidade].toLowerCase();
-  const { cor, corTexto } = useTipos().visual(iniciativa.tipo);
   const [ano, mes, dia] = iniciativa.inicio.slice(0, 10).split('-');
 
   return (
@@ -31,14 +28,7 @@ export function CartaoAprovada({ iniciativa }: { iniciativa: ResumoIniciativa })
       <span className="grid flex-1 grid-cols-[auto_1fr] content-start gap-x-6 px-6 pb-6 pt-6">
         {/* Cabeçalho: etiqueta e título à direita; o bloco de data é posto à esquerda pelo grid. */}
         <span className="col-start-2 row-start-1 min-w-0 border-l border-cin-fio pl-6">
-          <span className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="grid h-6 w-6 shrink-0 place-items-center rounded-[2px] text-xs font-semibold"
-              style={{ backgroundColor: cor, color: corTexto }}
-            >
-              {inicial}
-            </span>
+          <span>
             <TipoChip tipo={iniciativa.tipo} />
           </span>
           <span className={`mt-2 block ${CLASSE_TITULO_CARTAO}`}>{iniciativa.titulo}</span>

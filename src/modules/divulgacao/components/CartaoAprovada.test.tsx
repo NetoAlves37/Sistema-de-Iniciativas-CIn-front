@@ -12,10 +12,12 @@ const renderizar = (i = resumo({ status: 'APROVADA' })) =>
   );
 
 describe('<CartaoAprovada>', () => {
-  it('mostra capa com a inicial, tipo, título, período com periodicidade em minúsculas e espaço', () => {
+  it('mostra bloco de data, tipo, título, período com periodicidade em minúsculas e espaço', () => {
     const { container } = renderizar();
 
-    expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('S');
+    // Bloco de data (prancha 08): dia de início e "MÊS · ANO". É decorativo (aria-hidden):
+    // a data por extenso está no período, logo abaixo.
+    expect(container.querySelector('[aria-hidden="true"]')).toHaveTextContent('10NOV · 2026');
     expect(screen.getByText('Evento')).toBeInTheDocument();
     expect(screen.getByText('Semana de Boas-Vindas')).toBeInTheDocument();
     expect(screen.getByText('10/11/2026 a 20/12/2026, semanal')).toBeInTheDocument();
@@ -34,11 +36,9 @@ describe('<CartaoAprovada>', () => {
     expect(screen.getByText('10/11/2026, evento único')).toBeInTheDocument();
   });
 
-  it('usa a cor do tipo na capa', () => {
-    const { container } = renderizar(resumo({ tipo: 'PESQUISA' }));
+  it('usa a cor do tipo na etiqueta', () => {
+    renderizar(resumo({ tipo: 'PESQUISA' }));
     // A cor vem do cadastro de tipos (Pesquisa = #A7C7F2 em TIPOS_DE_TESTE).
-    expect(container.querySelector('[aria-hidden="true"]')).toHaveStyle({
-      backgroundColor: '#A7C7F2',
-    });
+    expect(screen.getByText('Pesquisa')).toHaveStyle({ backgroundColor: '#A7C7F2' });
   });
 });

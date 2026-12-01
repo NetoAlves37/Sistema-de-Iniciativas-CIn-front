@@ -62,7 +62,7 @@ export function CabecalhoPagina({
         {abertura && <p className={`mt-4 ${CLASSE_ABERTURA}`}>{abertura}</p>}
         {children}
       </div>
-      {acao && <div className="shrink-0 md:mt-12 [&>*]:w-full md:[&>*]:w-auto">{acao}</div>}
+      {acao && <div className="shrink-0 md:mt-[60px] [&>*]:w-full md:[&>*]:w-auto">{acao}</div>}
     </header>
   );
 }

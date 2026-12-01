@@ -322,6 +322,10 @@ button[aria-label="Exportar"] {
   font-weight: 600;
   padding: 8px;
 }
+/* O FullCalendar põe opacidade de 30% nos dias de outros meses: sem contraste AA. */
+.gcal-main .fc .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+}
 .gcal-main .fc .fc-day-other .fc-daygrid-day-number {
   color: var(--cin-meta);
   font-weight: 400;

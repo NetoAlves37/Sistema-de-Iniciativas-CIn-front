@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import RouteMap from './routes';
 import type { AuthContextProps } from 'react-oidc-context';
@@ -40,6 +40,19 @@ function fakeToken(roles: string[]): string {
 }
 
 describe('<RouteMap>', () => {
+  // As páginas são carregadas sob demanda (React.lazy). Na primeira vez o Vite ainda transforma
+  // o módulo, o que pode passar do prazo do `findBy`; pré-carregar deixa o import() instantâneo.
+  beforeAll(async () => {
+    await Promise.all([
+      import('./pages/inicio'),
+      import('./pages/analise'),
+      import('./pages/minhas'),
+      import('./pages/aprovadas'),
+      import('./pages/calendario'),
+      import('./pages/privacidade'),
+    ]);
+  }, 60_000);
+
   let mockSigninRedirect: ReturnType<typeof vi.fn>;
   let mockEvents: {
     addAccessTokenExpired: ReturnType<typeof vi.fn>;

@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes, Navigate, useLocation, Outlet } from 'react-router-dom';
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { useAuth } from 'react-oidc-context';
 import { setAuthToken, setRefreshTokenFn, setLogoutFn } from './services/api';
 import PageCin from './components/PageCin';
@@ -7,29 +7,42 @@ import ForbiddenPageCin from './components/ForbiddenPageCin';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ErrorScreen, httpErrors } from '@cincoders/cinnamon';
 import { ALL_ROLES, COMITE_ROLES, Links } from './utils/enums';
-import InicioPage from './pages/inicio';
 import LoginPage from './pages/login';
-import SubmeterPage from './pages/submeter';
-import DetalhePage from './pages/detalhe';
-import EditarPage from './pages/editar';
-import MinhasPage from './pages/minhas';
-import AprovadasPage from './pages/aprovadas';
-import CalendarioPage from './pages/calendario';
-import AnalisePage from './pages/analise';
-import TiposPage from './pages/tipos';
-import PrivacidadePage from './pages/privacidade';
+
+// Páginas carregadas sob demanda (import() dinâmico): cada rota vira um chunk próprio, e o
+// FullCalendar (só no /calendario) não pesa no carregamento inicial. A tela de login fica no
+// bundle principal porque é a primeira coisa que quem não está logado vê.
+const InicioPage = lazy(() => import('./pages/inicio'));
+const SubmeterPage = lazy(() => import('./pages/submeter'));
+const DetalhePage = lazy(() => import('./pages/detalhe'));
+const EditarPage = lazy(() => import('./pages/editar'));
+const MinhasPage = lazy(() => import('./pages/minhas'));
+const AprovadasPage = lazy(() => import('./pages/aprovadas'));
+const CalendarioPage = lazy(() => import('./pages/calendario'));
+const AnalisePage = lazy(() => import('./pages/analise'));
+const TiposPage = lazy(() => import('./pages/tipos'));
+const PrivacidadePage = lazy(() => import('./pages/privacidade'));
 
 /**
  * Error boundary de nível de rota: um erro de renderização numa página mostra a
  * tela de erro padrão só naquela área, e `resetKey={pathname}` faz o boundary
  * se recuperar sozinho ao navegar para outra rota — sem isso a aplicação ficaria
- * presa na tela de erro. Envolve o `<Outlet />` das rotas protegidas.
+ * presa na tela de erro. Envolve o `<Outlet />` das rotas protegidas. O `Suspense`
+ * mostra "Carregando…" enquanto o chunk da página chega.
  */
 function RouteErrorBoundary() {
   const { pathname } = useLocation();
   return (
     <ErrorBoundary label={`rota ${pathname}`} resetKey={pathname}>
-      <Outlet />
+      <Suspense
+        fallback={
+          <p role="status" className="py-4 text-gray-600 dark:text-gray-400">
+            Carregando…
+          </p>
+        }
+      >
+        <Outlet />
+      </Suspense>
     </ErrorBoundary>
   );
 }

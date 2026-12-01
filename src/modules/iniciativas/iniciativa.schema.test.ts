@@ -149,6 +149,26 @@ describe('iniciativaSchema (RN-02)', () => {
     expect(erros({ horaInicio: '', horaFim: '' })).toEqual({});
   });
 
+  it('data incompleta ou que não existe falha', () => {
+    expect(erros({ inicio: '10/02/20', fim: '2099-02-31' })).toEqual({
+      inicio: MENSAGENS.dataInvalida,
+      fim: MENSAGENS.dataInvalida,
+    });
+  });
+
+  it('hora fora do padrão 24h (hh:mm) falha', () => {
+    expect(erros({ horaInicio: '00:00', horaFim: '23:59' })).toEqual({});
+    expect(erros({ horaInicio: '24:00', horaFim: '23:59' })).toEqual({
+      horaInicio: MENSAGENS.horaInvalida,
+    });
+    expect(erros({ horaInicio: '09:00', horaFim: '9:3' })).toEqual({
+      horaFim: MENSAGENS.horaInvalida,
+    });
+    expect(erros({ horaInicio: '09:60', horaFim: '10:00' })).toEqual({
+      horaInicio: MENSAGENS.horaInvalida,
+    });
+  });
+
   it('mostra erros de campo e de regra entre campos ao mesmo tempo', () => {
     expect(erros({ tipo: '', inicio: '2026-11-10', fim: '2026-11-01' })).toEqual({
       tipo: 'Selecione o tipo.',

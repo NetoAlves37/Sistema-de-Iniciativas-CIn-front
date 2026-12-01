@@ -2,7 +2,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from '@cincoders/cinnamon';
 import { Loader2 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo } from 'react';
-import { useForm, useWatch, type FieldPath } from 'react-hook-form';
+import {
+  Controller,
+  useForm,
+  useWatch,
+  type FieldErrors,
+  type FieldPath,
+} from 'react-hook-form';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../../../services/api';
 import {
@@ -15,6 +21,8 @@ import {
 } from '../iniciativa.schema';
 import {
   BTN_PRIMARIO,
+  CampoData,
+  CampoHora,
   CLASSE_ABERTURA,
   CLASSE_AJUDA,
   CLASSE_CAMPO,
@@ -163,6 +171,9 @@ export function IniciativaForm({
   } = useForm<IniciativaFormValues>({
     resolver: zodResolver(iniciativaSchema),
     defaultValues: valoresIniciais ?? VALORES_NOVA,
+    // O foco vai ao primeiro erro na ordem da tela (ver `aoInvalido`): o foco automático segue a
+    // ordem de registro, e os campos de data (Controller) se registram depois dos demais.
+    shouldFocusError: false,
   });
 
   const comVotacao = useWatch({ control, name: 'comVotacao' });
@@ -203,7 +214,9 @@ export function IniciativaForm({
       </p>
     ) : null;
 
-  const aoInvalido = () => {
+  const aoInvalido = (errosAtuais: FieldErrors<IniciativaFormValues>) => {
+    const primeiro = CAMPOS_FORM.find((campo) => errosAtuais[campo]);
+    if (primeiro) setFocus(primeiro);
     toast.error(MENSAGEM_REVISE);
   };
 
@@ -319,22 +332,40 @@ export function IniciativaForm({
           <Campo nome="inicio" rotulo="Período" largura="metade" agrupado ajuda="Início e término">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <input
-                  {...register('inicio')}
-                  {...aria('inicio', 'f-inicio-ajuda')}
-                  aria-label="Data de início"
-                  type="date"
-                  className={CLASSE_CAMPO}
+                <Controller
+                  control={control}
+                  name="inicio"
+                  render={({ field }) => (
+                    <CampoData
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      {...aria('inicio', 'f-inicio-ajuda')}
+                      aria-label="Data de início"
+                      className={CLASSE_CAMPO}
+                    />
+                  )}
                 />
                 {erro('inicio')}
               </div>
               <div>
-                <input
-                  {...register('fim')}
-                  {...aria('fim', 'f-inicio-ajuda')}
-                  aria-label="Data de término"
-                  type="date"
-                  className={CLASSE_CAMPO}
+                <Controller
+                  control={control}
+                  name="fim"
+                  render={({ field }) => (
+                    <CampoData
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      {...aria('fim', 'f-inicio-ajuda')}
+                      aria-label="Data de término"
+                      className={CLASSE_CAMPO}
+                    />
+                  )}
                 />
                 {erro('fim')}
               </div>
@@ -351,22 +382,40 @@ export function IniciativaForm({
           >
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <input
-                  {...register('horaInicio')}
-                  {...aria('horaInicio', 'f-horaInicio-ajuda')}
-                  aria-label="Hora de início"
-                  type="time"
-                  className={CLASSE_CAMPO}
+                <Controller
+                  control={control}
+                  name="horaInicio"
+                  render={({ field }) => (
+                    <CampoHora
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      {...aria('horaInicio', 'f-horaInicio-ajuda')}
+                      aria-label="Hora de início"
+                      className={CLASSE_CAMPO}
+                    />
+                  )}
                 />
                 {erro('horaInicio')}
               </div>
               <div>
-                <input
-                  {...register('horaFim')}
-                  {...aria('horaFim', 'f-horaInicio-ajuda')}
-                  aria-label="Hora de término"
-                  type="time"
-                  className={CLASSE_CAMPO}
+                <Controller
+                  control={control}
+                  name="horaFim"
+                  render={({ field }) => (
+                    <CampoHora
+                      ref={field.ref}
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      onBlur={field.onBlur}
+                      {...aria('horaFim', 'f-horaInicio-ajuda')}
+                      aria-label="Hora de término"
+                      className={CLASSE_CAMPO}
+                    />
+                  )}
                 />
                 {erro('horaFim')}
               </div>

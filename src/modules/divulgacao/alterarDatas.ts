@@ -1,4 +1,10 @@
 import { addDays, addHours, differenceInCalendarDays, format } from 'date-fns';
+import {
+  ehDiaIso,
+  ehHora24h,
+  MENSAGEM_DATA_INVALIDA,
+  MENSAGEM_HORA_INVALIDA,
+} from '../compartilhado';
 import type { DatasIniciativaInput } from '../iniciativas';
 import type { Ocorrencia } from './divulgacao.types';
 
@@ -56,9 +62,16 @@ export type ErrosDatas = Partial<Record<keyof DatasIniciativaInput, string>>;
 export function validarDatas(d: DatasIniciativaInput): ErrosDatas {
   const erros: ErrosDatas = {};
   if (!d.inicio) erros.inicio = 'Informe a data de início.';
+  else if (!ehDiaIso(d.inicio)) erros.inicio = MENSAGEM_DATA_INVALIDA;
   if (!d.fim) erros.fim = 'Informe a data de término.';
-  else if (d.inicio && d.fim < d.inicio)
+  else if (!ehDiaIso(d.fim)) erros.fim = MENSAGEM_DATA_INVALIDA;
+  else if (ehDiaIso(d.inicio) && d.fim < d.inicio)
     erros.fim = 'A data de término deve ser igual ou posterior à de início.';
+  const horaInicioInvalida = !!d.horaInicio && !ehHora24h(d.horaInicio);
+  const horaFimInvalida = !!d.horaFim && !ehHora24h(d.horaFim);
+  if (horaInicioInvalida) erros.horaInicio = MENSAGEM_HORA_INVALIDA;
+  if (horaFimInvalida) erros.horaFim = MENSAGEM_HORA_INVALIDA;
+  if (horaInicioInvalida || horaFimInvalida) return erros;
   if (d.horaInicio && !d.horaFim) erros.horaFim = 'Informe a hora de término ou apague a de início.';
   else if (!d.horaInicio && d.horaFim)
     erros.horaInicio = 'Informe a hora de início ou apague a de término.';

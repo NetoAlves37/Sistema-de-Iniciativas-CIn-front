@@ -5,6 +5,8 @@ import { ApiError } from '../../../services/api';
 import {
   BTN_PRIMARIO,
   BTN_SECUNDARIO,
+  CampoData,
+  CampoHora,
   CLASSE_AJUDA,
   CLASSE_CAMPO,
   CLASSE_ERRO,
@@ -61,7 +63,9 @@ export function DialogoAlterarDatas({
     campos.current.inicio?.focus();
 
     const aoTeclar = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !ocupado.current) {
+      // Esc dentro do calendário ou da lista de horários fecha só o popup do campo.
+      const noPopup = (e.target as Element | null)?.closest?.('[data-popup-campo]');
+      if (e.key === 'Escape' && !ocupado.current && !noPopup) {
         e.stopPropagation();
         fechar.current();
         return;
@@ -86,8 +90,7 @@ export function DialogoAlterarDatas({
     };
   }, []);
 
-  const mudar = (campo: Campo) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const valor = e.target.value;
+  const mudarValor = (campo: Campo, valor: string) => {
     setValores((atuais) => ({ ...atuais, [campo]: valor || (campo.startsWith('hora') ? null : '') }));
     setErros((atuais) => ({ ...atuais, [campo]: undefined }));
   };
@@ -188,29 +191,27 @@ export function DialogoAlterarDatas({
             <legend className={legenda}>Período</legend>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <input
+                <CampoData
                   ref={(el) => {
                     campos.current.inicio = el;
                   }}
                   {...aria('inicio', 'ad-periodo-ajuda')}
                   aria-label="Data de início"
-                  type="date"
                   value={valores.inicio}
-                  onChange={mudar('inicio')}
+                  onValueChange={(valor) => mudarValor('inicio', valor)}
                   className={CLASSE_CAMPO}
                 />
                 {erro('inicio')}
               </div>
               <div>
-                <input
+                <CampoData
                   ref={(el) => {
                     campos.current.fim = el;
                   }}
                   {...aria('fim', 'ad-periodo-ajuda')}
                   aria-label="Data de término"
-                  type="date"
                   value={valores.fim}
-                  onChange={mudar('fim')}
+                  onValueChange={(valor) => mudarValor('fim', valor)}
                   className={CLASSE_CAMPO}
                 />
                 {erro('fim')}
@@ -228,29 +229,27 @@ export function DialogoAlterarDatas({
             </legend>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <input
+                <CampoHora
                   ref={(el) => {
                     campos.current.horaInicio = el;
                   }}
                   {...aria('horaInicio', 'ad-horario-ajuda')}
                   aria-label="Hora de início"
-                  type="time"
                   value={valores.horaInicio ?? ''}
-                  onChange={mudar('horaInicio')}
+                  onValueChange={(valor) => mudarValor('horaInicio', valor)}
                   className={CLASSE_CAMPO}
                 />
                 {erro('horaInicio')}
               </div>
               <div>
-                <input
+                <CampoHora
                   ref={(el) => {
                     campos.current.horaFim = el;
                   }}
                   {...aria('horaFim', 'ad-horario-ajuda')}
                   aria-label="Hora de término"
-                  type="time"
                   value={valores.horaFim ?? ''}
-                  onChange={mudar('horaFim')}
+                  onValueChange={(valor) => mudarValor('horaFim', valor)}
                   className={CLASSE_CAMPO}
                 />
                 {erro('horaFim')}

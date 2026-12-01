@@ -41,8 +41,8 @@ function preencher() {
   digitar('Quantidade de participantes', '15');
   digitar('Descrição resumida', 'Estudos semanais.');
   digitar('Descrição detalhada', 'Detalhes dos estudos.');
-  digitar('Data de início', '2099-03-01');
-  digitar('Data de término', '2099-06-30');
+  digitar('Data de início', '01/03/2099');
+  digitar('Data de término', '30/06/2099');
   digitar('Periodicidade', 'SEMANAL');
   digitar('Espaço utilizado', 'Sala E110');
   digitar('Organizadores', 'Ana');

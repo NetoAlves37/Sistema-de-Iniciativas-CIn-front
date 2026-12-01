@@ -201,10 +201,10 @@ describe('<CalendarioPage>', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Alterar datas' }));
 
     const dialogo = await screen.findByRole('dialog', { name: 'Alterar datas' });
-    expect(within(dialogo).getByLabelText('Data de início')).toHaveValue('2026-11-10');
-    expect(within(dialogo).getByLabelText('Data de término')).toHaveValue('2026-12-20');
+    expect(within(dialogo).getByLabelText('Data de início')).toHaveValue('10/11/2026');
+    expect(within(dialogo).getByLabelText('Data de término')).toHaveValue('20/12/2026');
     fireEvent.change(within(dialogo).getByLabelText('Data de término'), {
-      target: { value: '2026-12-27' },
+      target: { value: '27/12/2026' },
     });
 
     const chamadasAntes = mockOcorrencias.mock.calls.length;

@@ -43,8 +43,8 @@ describe('<DialogoAlterarDatas>', () => {
     expect(dialogo).toHaveTextContent(
       'Iniciativa semanal: a mudança vale para todas as ocorrências.',
     );
-    expect(screen.getByLabelText('Data de início')).toHaveValue('2026-11-10');
-    expect(screen.getByLabelText('Data de término')).toHaveValue('2026-12-20');
+    expect(screen.getByLabelText('Data de início')).toHaveValue('10/11/2026');
+    expect(screen.getByLabelText('Data de término')).toHaveValue('20/12/2026');
     expect(screen.getByLabelText('Hora de início')).toHaveValue('14:00');
     expect(screen.getByLabelText('Hora de término')).toHaveValue('16:00');
     expect(screen.getByLabelText('Data de início')).toHaveFocus();
@@ -60,7 +60,7 @@ describe('<DialogoAlterarDatas>', () => {
     const { onSalvo } = renderizar();
 
     fireEvent.change(screen.getByLabelText('Data de início'), {
-      target: { value: '2026-11-17' },
+      target: { value: '17/11/2026' },
     });
     fireEvent.change(screen.getByLabelText('Hora de início'), { target: { value: '' } });
     fireEvent.change(screen.getByLabelText('Hora de término'), { target: { value: '' } });
@@ -79,7 +79,7 @@ describe('<DialogoAlterarDatas>', () => {
   it('valida antes de enviar e foca o primeiro campo com erro', async () => {
     renderizar();
     fireEvent.change(screen.getByLabelText('Data de término'), {
-      target: { value: '2026-11-01' },
+      target: { value: '01/11/2026' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
 

@@ -294,6 +294,7 @@ button[aria-label="Exportar"] {
   --cin-fio: #e0e1e0;
   --cin-borda-campo: #c9c9c9;
   --cin-superficie: #ffffff;
+  --cin-fundo: #ffffff;
   --cin-sombra: 0 4px 24px rgba(35, 31, 32, 0.08);
 }
 
@@ -307,6 +308,7 @@ button[aria-label="Exportar"] {
   --cin-fio: #3d3a3b;
   --cin-borda-campo: #5c5859;
   --cin-superficie: #191718;
+  --cin-fundo: #121011;
   --cin-sombra: 0 0 0 1px #3d3a3b;
 }
 
@@ -333,6 +335,16 @@ button[aria-label="Exportar"] {
 .cin-conteudo {
   font-family: var(--font-cin);
   color: var(--cin-texto);
+  background-color: var(--cin-fundo);
+  /*
+   * A `main` da cinnamon tem `padding: 20px clamp(10px, 2%, 40px)` e fundo branco fixo.
+   * A margem negativa (do nosso wrapper, não da main) faz o conteúdo ocupar a área toda:
+   * as faixas de seção vão de ponta a ponta e, no modo escuro, o fundo escuro cobre o
+   * branco da main. O espaçamento lateral fica com o contêiner de cada página.
+   */
+  margin: -20px calc(-1 * clamp(10px, 2vw, 40px));
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /*

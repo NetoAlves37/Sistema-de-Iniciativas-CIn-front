@@ -26,7 +26,7 @@ export {
 export { AbasFiltro } from './AbasFiltro';
 export type { AbaFiltro } from './AbasFiltro';
 export { BarraAcao } from './BarraAcao';
-export { CabecalhoPagina } from './CabecalhoPagina';
+export { CabecalhoPagina, TituloComDestaque } from './CabecalhoPagina';
 export { Eyebrow } from './Eyebrow';
 export { fmtDia, fmtInstante, fmtPeriodo, restanteAte } from './prazo';
 export { useAcao } from './useAcao';
